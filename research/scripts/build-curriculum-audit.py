@@ -119,7 +119,7 @@ def build():
             return "../#query-" + key
         return "../#guide-" + key
     assert set(step_map) == {s["id"] for s in core["steps"]}, "Assign new main-site steps to a course"
-    add("E3 主站学习步骤", (item(s["id"],s["title"],step_map[s["id"]],"阅读、讲解与考核任务",step_link(s["id"])) for s in core["steps"]))
+    add("E3 主站学习步骤", (item(s["id"],s["title"],step_map[s["id"]],"本步短讲、算例、原文与练习",step_link(s["id"])) for s in core["steps"]))
     def node_dest(n):
         if n["id"] in outside:
             return []
@@ -157,7 +157,7 @@ def build():
     add("Research 独立知识点与索引",atom_rows)
     coverage = {r["originalId"]:r["atomIds"] for r in book["coverageMap"]}
     add("Research 原始覆盖条目", (item(c["id"],c["label"],union(atom_dest(atoms[k]) for k in coverage[c["id"]]),"目录已映射；进入原主题","#lesson/"+c["canonicalNode"]) for c in catalog["concepts"]))
-    add("专题讲解", (item(str(r["day"]),r["title"],union(lesson_dest(u["nodeId"]) for u in r["units"]),"算例、应用与练习","#route/"+str(r["day"])) for r in read("route")))
+    add("专题讲解", (item(str(r["day"]),r["title"],union(lesson_dest(u["nodeId"]) for u in r["units"]),"专题算例、对照练习、原文与长线先修","#route/"+str(r["day"])) for r in read("route")))
     seminars = {**read("course-seminars"), "302":read("optimization-seminar")}
     assert {"E3 " + key for key in seminars} == courses
     add("课程中文讲义",(item(key,seminar["title"],["E3 " + key],"讲义、原文与配套实验","#seminar/"+key) for key,seminar in sorted(seminars.items())))

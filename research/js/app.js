@@ -1,9 +1,9 @@
 import {STORAGE_KEY,IMPORT_BACKUP_KEY,emptyProgress,emptyRecord,loadProgress,saveProgress,parseBackup,exportBackup,importProgress,selfChecked} from './progress.js';
 import {LABS,renderLab,activateLabs} from './labs.js';
 import {createKnowledgeBase} from './knowledge.js?v=20261130-curriculum';
-import {createCurriculum} from './curriculum.js?v=20261130-curriculum';
+import {createCurriculum} from './curriculum.js?v=20261130-routes';
 import {activateDayOneLabs} from './day-one.js?v=20261126-guides';
-import {createStudyGuides} from './study-guide.js?v=20261130-curriculum';
+import {createStudyGuides} from './study-guide.js?v=20261130-routes';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p=s=>'<p>'+esc(s)+'</p>';
@@ -96,7 +96,7 @@ function routePlan(day){
       return '<section class="day" id="day-'+d.day+'"><div class="eyebrow">DAY '+d.day+' · '+d.minutes+' 分钟</div><h2>'+esc(d.title)+'</h2>'+guideLink+'<ul class="units">'+d.units.map((u,i)=>{
         const n=byId.get(u.nodeId);const section=u.startSection||'L0';
         return '<li class="unit"><div>'+link('#lesson/'+u.nodeId+'?section='+section+'&depth='+u.depth,u.title)+'<div class="small muted">'+esc(n.name)+' · '+u.depth+' 层为主</div></div><div>'+u.minutes+' 分钟 '+status(n)+'</div></li>';
-      }).join('')+'</ul><details><summary>当日验收与自测 · '+d.practiceMinutes+' 分钟</summary>'+list(d.acceptance)+qs.map(q=>renderQuiz(q,'day'+d.day)).join('')+'</details><p class="small muted">'+esc(d.note)+'</p></section>';
+      }).join('')+'</ul><p>'+link(studyGuides.taskHref(d.day),'当日研究练习 · '+d.practiceMinutes+' 分钟')+'　先做预测，再对照原文核对答案。</p><details><summary>当日验收与备选自测</summary>'+list(d.acceptance)+qs.map(q=>renderQuiz(q,'day'+d.day)).join('')+'</details><p class="small muted">'+esc(d.note)+'</p></section>';
     }).join('');
 }
 function sectionHTML(s){
@@ -202,7 +202,7 @@ function notebook(){
 function quality(){
   const readyCount=data.catalog.nodes.filter(ready).length,remaining=data.catalog.nodes.filter(n=>!ready(n));
   return hero('内容范围与核验记录','明确哪些内容已经可学、哪些仍是覆盖清单。数学例子、最小实现和来源核验分开记录。')
-    +table(['项目','本版状态'],[['独立知识点',data.book.items.filter(n=>n.status.quick).length+' 个已写成快速层与关键推导；'+data.book.items.length+' 个独立索引入口，未写完条目与理论层单独标记。'],['覆盖映射',data.book.coverageMap.length+' 条原始覆盖要求全部保留对应入口。'],['原有课程正文',readyCount+' 门限定范围的 A/B 基础课程；不表示整个模块或全部相关技术已完成。'],['扩展目录',remaining.length+' 个节点；包括高级理论与专项技术。'],['交互实验',LABS.length+' 个已接通面板；所有数据为合成值。'],['代码',String(data.build?.verifiedExamples||0)+' 段最小实现已实际运行；运行环境见课程与核验记录。'],['数学公式','KaTeX 本地资源渲染；原始公式作为可读后备。'],['原站保护','原 E3 的课程数据、进度程序、教材程序保持原样；仅追加 Research 导航入口。'],['文献','核验范围逐条标注；题名消歧未完成时保留待核验。']])
+    +table(['项目','本版状态'],[['独立知识点',data.book.items.filter(n=>n.status.quick).length+' 个已写成快速层与关键推导；'+data.book.items.length+' 个独立索引入口，未写完条目与理论层单独标记。'],['覆盖映射',data.book.coverageMap.length+' 条原始覆盖要求全部保留对应入口。'],['原有课程正文',readyCount+' 门限定范围的 A/B 基础课程；不表示整个模块或全部相关技术已完成。'],['扩展目录',remaining.length+' 个节点；包括高级理论与专项技术。'],['交互实验',LABS.length+' 个已接通面板；所有数据为合成值。'],['代码',String(data.build?.verifiedExamples||0)+' 段最小实现已实际运行；运行环境见课程与核验记录。'],['数学公式','KaTeX 本地资源渲染；原始公式作为可读后备。'],['原站保护','主站沿用原有课程编号和进度程序，逐步短讲显示在今日学习和章节讲解中。'],['文献','核验范围逐条标注；题名消歧未完成时保留待核验。']])
     +'<h2>完成状态的含义</h2>'+p('“质量复核”表示本版检查了 L0–L8 完整性、维度与主要推导、最小反例、题目答案及代码输出，不代表同行评审或高级理论已经证明。学习自评由你自己勾选，课程建设状态由内容核验记录决定。')
     +'<h2>后续扩展</h2>'+list(['优先提取覆盖清单中的独立知识点，补齐手算、输入输出与必要推导。','将 Level C 的定理、反例、上界与下界逐项写成可审阅证明。','完成待消歧论文的原文阅读与十项研究记录。','扩展向量量化、多模态对齐、粒子滤波、Bellman 更新、RSI 与细胞谱系等交互面板。','为课程加入独立外部教学审阅和学习效果评价。'])
     +'<p>'+link('README.md','本版维护说明')+' · '+link('content/build-report.json','原课程构建记录')+' · '+link('content/knowledge-verification.json','知识点核验记录')+'</p>';
@@ -258,7 +258,7 @@ async function render({keepScroll=false}={}){
     else if(view==='papers')html=papers(id);
     else if(view==='topics')html=topics(id);
     else if(view==='labs')html=experiments(id)+(id?'':curriculum.labLinks());
-    else if(view==='notebook'||view==='review')html=notebook()+curriculum.levelSummary();
+    else if(view==='notebook'||view==='review')html=notebook()+curriculum.levelSummary()+studyGuides.practiceNotes();
     else if(view==='search')html=knowledge.browse(params,'查找知识点');
     else if(view==='quality')html=quality();
     else html=hero('页面不存在','请使用上方导航选择页面。');
@@ -336,11 +336,11 @@ window.addEventListener('storage',e=>{
   if(e.key===STORAGE_KEY&&e.newValue){try{state=parseBackup(e.newValue);toast('另一个标签页更新了学习记录。');render({keepScroll:true});}catch{storageError('另一个标签页写入了无法读取的记录；请导出备份后检查。');writable=false;}}
 });
 try{
-  const [catalog,route,comparisons,papers,topics,connections,sources,qs,build,book,searchIndex,firstGuide,otherGuides,map,origins,seminars,optimization,readingGuides]=await Promise.all([
+  const [catalog,route,comparisons,papers,topics,connections,sources,qs,build,book,searchIndex,firstGuide,otherGuides,map,origins,seminars,optimization,readingGuides,longLessons,shortPractice]=await Promise.all([
     ...['catalog','route','comparisons','papers','topics','connections','sources','questions','build-report','knowledge','search'].map(x=>fetchJSON('content/'+x+'.json')),
     fetchJSON('content/day-one.json').catch(()=>null),
     fetchJSON('content/route-guides.json').catch(()=>[]),
-    ...['curriculum-map','concept-origins','course-seminars','optimization-seminar','lesson-reading-guides'].map(name=>fetchJSON('content/'+name+'.json'))
+    ...['curriculum-map','concept-origins','course-seminars','optimization-seminar','lesson-reading-guides','long-route-lessons','short-route-practice'].map(name=>fetchJSON('content/'+name+'.json'))
   ]);
   data={catalog,route,comparisons,papers,topics,connections,sources,build,book};
   questions=qs;
@@ -348,8 +348,12 @@ try{
   sourceMap=new Map(book.sources.map(s=>[s.id,s]));
   const pointNames=new Map(book.items.map(point=>[point.id,point.name]));
   const guides=firstGuide?[{...firstGuide,day:1},...otherGuides]:otherGuides;
-  curriculum=createCurriculum({map,origins,seminars,optimization,guides:readingGuides,book,esc,p,link,external,hero,table,noteEditor,getState:()=>state});
+  const steps=map.audit.groups.find(group=>group.title==='E3 主站学习步骤').items;
+  const stepNames=new Map(steps.map(step=>[step.id,step.title]));
+  const stepName=id=>stepNames.get(id)||id;
+  curriculum=createCurriculum({map,longLessons,shortPractice,route,stepName,origins,seminars,optimization,guides:readingGuides,book,esc,p,link,external,hero,table,noteEditor,getState:()=>state});
   studyGuides=createStudyGuides(guides,route,{
+    practice:shortPractice,stepName,intake:map.intake,noteEditor,getState:()=>state,
     esc,p,link,external,table,hero,sectionReadings:curriculum.sectionReadings,pointName:id=>pointNames.get(id)||id,
     labName:id=>LABS.find(lab=>lab.id===id)?.title||id,readCode:readGuideCode
   });

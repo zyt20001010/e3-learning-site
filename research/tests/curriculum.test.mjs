@@ -68,3 +68,30 @@ test('each original lesson gains a precise reading, a prediction to check, and a
     }
   }
 });
+
+test('every long step and short day owns a lesson, a reading, and a resolvable cross-reference when applicable',async()=>{
+  const [lessons,tasks,html]=await Promise.all([read('long-route-lessons'),read('short-route-practice'),readFile(new URL('../../index.html',import.meta.url),'utf8')]);
+  const steps=map.audit.groups.find(g=>g.title==='E3 主站学习步骤').items.map(s=>s.id);
+  assert.deepEqual(new Set(Object.keys(lessons)),new Set(steps));
+  assert.equal(new Set(Object.values(lessons).map(s=>s.example)).size,steps.length);
+  const cards=new Map([...html.matchAll(/<!--e3-long-start--><section class="route-teaching" data-long-lesson="([^"]+)">([\s\S]*?)<!--e3-long-end-->/g)].map(m=>[m[1],m[2]]));
+  assert.equal(cards.size,steps.length);
+  for (const step of steps) {
+    const lesson=lessons[step];
+    for(const key of ['lecture','example','question','answer']) assert(lesson[key]?.trim(),step+' '+key);
+    source(lesson.reading);assert(lesson.reading.role && lesson.reading.focus);
+    assert(cards.get(step)?.includes('核对答案')&&cards.get(step).includes('对应原文'),step);
+  }
+  assert.deepEqual(Object.keys(tasks),Array.from({length:14},(_,i)=>String(i+1)));
+  for (const [day,task] of Object.entries(tasks)) {
+    for(const key of ['goal','task','prediction','answer','deliverable']) assert(task[key]?.trim(),day+' '+key);
+    source(task.reading);assert(task.reading.focus && task.reading.role);
+    assert(task.foundations.length && task.foundations.length<=3);
+    for(const item of task.foundations) {
+      assert(item.why && cards.get(item.step)?.includes('./research/#route/'+day+'?section='),item.step+' / '+day);
+    }
+  }
+  for (const item of map.intake) {
+    assert(tasks[item.placement.day] && cards.get(item.placement.step)?.includes('./research/#intake/'+item.id),item.id);
+  }
+});

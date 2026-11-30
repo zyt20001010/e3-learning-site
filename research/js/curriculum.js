@@ -1,5 +1,5 @@
 /** Curriculum, research readings and evidence-based study records share the existing hash router. */
-export function createCurriculum({map, origins, seminars, optimization, guides, book, esc, p, link, external, hero, table, noteEditor, getState}) {
+export function createCurriculum({map, longLessons, shortPractice, route, stepName, origins, seminars, optimization, guides, book, esc, p, link, external, hero, table, noteEditor, getState}) {
   const courses = new Map(map.courses.map(c => [c.id, c]));
   const points = new Map(book.items.map(n => [n.id, n]));
   const inventory = map.audit.groups.flatMap(group => group.items.map(item => ({...item, group:group.title})));
@@ -27,14 +27,21 @@ export function createCurriculum({map, origins, seminars, optimization, guides, 
       +'</select></label><p class="small muted">在学习笔记中记录支持这次判断的推导、实验、反例或作品。'+link('#standards','查看六级自评依据')+'</p>';
   }
 
+  const dayTitle=day=>route.find(item=>item.day===day)?.title || '科研专题';
+  const dayHref=day=>'#route/'+day+'?section=day-'+(day===1?'one':day)+'-research-task';
+  function routePair(ref) {
+    return p(ref.why)+groupLinks([link('../#guide-'+ref.step,'长线 '+ref.step+' · '+stepName(ref.step)),
+      link(dayHref(ref.day),'短线 Day '+ref.day+' · '+dayTitle(ref.day))]);
+  }
   function overview() {
     return hero('科研能力地图','从正在解决的问题出发，定位需要的数学、推断、算法或实验能力。')
+      +groupLinks([link('../#current','长线 · 继续当前步骤'),link('#route','短线 · 14 天科研专题')])
       +groupLinks([link('#syllabus','课程与讲义'),link('#library','知识点原文库'),link('#labs','实验室'),link('#audit','逐项覆盖清单')])
       +'<dl class="curriculum-dimensions">'+map.dimensions.map(d=>'<dt>'+esc(d.title)+'</dt><dd>'+esc(d.goal)+'<div class="small muted">'+esc(d.modules.map(id=>map.modules.find(m=>m.id===id).title).join('、'))+'</div></dd>').join('')+'</dl>'
       +block('十二项长期能力','<div class="curriculum-modules">'+map.modules.map(m =>
         '<details><summary>'+esc(m.title)+'</summary>'+p(m.goal)+'<dl><dt>目标深度</dt><dd>'+esc(m.target)+'</dd>'
         +'<dt>现有材料</dt><dd>'+esc(m.evidence)+'</dd><dt>仍需补强</dt><dd>'+esc(m.gap)+'</dd><dt>验收任务</dt><dd>'+esc(m.check)+'</dd></dl>'
-        +groupLinks(map.courses.filter(c=>c.modules.includes(m.id)).map(c=>courseLink(c.id)))+'</details>').join('')+'</div>')
+        +routePair(m.routeExample)+groupLinks(map.courses.filter(c=>c.modules.includes(m.id)).map(c=>courseLink(c.id)))+'</details>').join('')+'</div>')
       +block('本阶段的学习安排',p(map.allocationNote)+table(['工作','建议占比','可留下的结果'],map.allocation.map(a=>[a.title,a.percent+'%',a.task]))
         +groupLinks([link('#standards','L0–L5 掌握标准'),link('#intake','新课程与新论文的取舍')]));
   }
@@ -87,7 +94,7 @@ export function createCurriculum({map, origins, seminars, optimization, guides, 
       +(id?groupLinks([link('#intake','查看全部新材料')]):numbered(map.intakeQuestions))+selected.map(r=>block(r.title,p(r.kind+' · '+r.decision)
         +'<dl><dt>所属能力</dt><dd>'+esc(r.modules.map(id=>map.modules.find(m=>m.id===id)?.title).join('、'))+'</dd>'
         +'<dt>能补什么</dt><dd>'+esc(r.gap)+'</dd><dt>启动条件</dt><dd>'+esc(r.trigger)+'</dd></dl>'
-        +(r.teaching?'<h3>课堂算例</h3>'+p(r.teaching.lecture)+p(r.teaching.example)+answer(r.teaching.quiz,r.teaching.answer)+p(r.teaching.sourceRole):'')
+        +routePair(r.placement)+(r.teaching?'<h3>课堂算例</h3>'+p(r.teaching.lecture)+p(r.teaching.example)+answer(r.teaching.quiz,r.teaching.answer)+p(r.teaching.sourceRole):'')
         +groupLinks([...(r.source?[resource(r.source)]:[]),...r.links.map(resource)]))).join('');
   }
 
@@ -147,11 +154,15 @@ export function createCurriculum({map, origins, seminars, optimization, guides, 
   optimization.sections.forEach(s=>(s.papers||[]).forEach(r=>addPaper(r,'#seminar/302',r.concept)));
   for (const [id,g] of Object.entries(guides)) g.readings.forEach(r=>addPaper(r,'#lesson/'+id+'?section=reading-guide',r.concept));
   for (const item of map.intake) addPaper({title:item.sourceTitle,authors:item.authors,year:item.year,url:item.source.href,role:item.kind,focus:item.teaching.sourceRole},'#intake/'+item.id,item.title);
+  for (const [step,lesson] of Object.entries(longLessons)) addPaper(lesson.reading,'../#guide-'+step,'长线 '+step+' · '+stepName(step));
+  for (const [day,practice] of Object.entries(shortPractice)) addPaper(practice.reading,dayHref(Number(day)),'短线 Day '+day+' · '+dayTitle(Number(day)));
   const searchable=[
     ...map.courses.map(c=>[courseHref(c.id), c.id+' · '+c.title, c.units.join(' ')]),
     ...Object.entries(seminars).map(([id,s])=>['#seminar/'+id,s.title,[s.slide,s.lecture,s.derive,...s.readings.map(r=>r.title)].join(' ')]),
     ['#seminar/302',optimization.title,optimization.subtitle+' '+optimization.sections.map(s=>[s.title,...s.paragraphs].join(' ')).join(' ')],
-    ...map.intake.map(i=>['#intake/'+i.id,i.title,[i.sourceTitle,i.kind,i.teaching.lecture].join(' ')])
+    ...map.intake.map(i=>['#intake/'+i.id,i.title,[i.sourceTitle,i.kind,i.teaching.lecture].join(' ')]),
+    ...Object.entries(longLessons).map(([step,s])=>['../#guide-'+step,'长线 '+step+' · '+stepName(step),s.reading.title+' '+s.lecture]),
+    ...Object.entries(shortPractice).map(([day,s])=>[dayHref(Number(day)),'短线 Day '+day+' · '+dayTitle(Number(day)),s.reading.title+' '+s.goal])
   ];
   function search(q) {
     const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');

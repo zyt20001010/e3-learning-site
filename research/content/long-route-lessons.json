@@ -1,0 +1,1934 @@
+{
+  "S000": {
+    "lecture": "用两个函数描述仪器的读数。第一步把真实浓度换成电压，第二步把电压换成显示值。要从显示值还原浓度，就要先撤销最后做的换算。",
+    "example": "设 f(x)=2x+1，g(v)=v²，且 x≥0。输入 2 先得到 5，再得到 25。反推时先取正平方根，再算 (5−1)/2=2。",
+    "question": "放宽到所有实数，仅有显示值 25，还能唯一恢复 x 吗？",
+    "answer": "不能。电压可以是 5 或 −5，分别给出 x=2 或 −3。原定义域排除了第二个解。",
+    "reading": {
+      "title": "Precalculus 2e",
+      "authors": "Jay Abramson 等",
+      "year": "2021",
+      "url": "https://openstax.org/details/books/precalculus-2e",
+      "role": "原课程教材",
+      "focus": "读第 1 章关于函数复合与反函数的例子，留意输入的定义域。"
+    }
+  },
+  "S001": {
+    "lecture": "“每个样本都有一个误差界”允许每个样本使用不同的界。“所有样本共享一个界”要求先选定这个数。否定命题时须同时交换量词并否定内部断言。",
+    "example": "对正整数 n，任取 n 都有 m=n+1 使 m>n。若声称存在固定 m 大于所有 n，只要令 n=m 就得到反例。",
+    "question": "把 n 的范围改为 1 到 100，后一断言会怎样？",
+    "answer": "现在成立。可先选定 m=101，再验证范围内的每个 n 都小于它。",
+    "reading": {
+      "title": "How to Prove It · 第三版",
+      "authors": "Daniel J. Velleman",
+      "year": "2019",
+      "url": "https://www.cambridge.org/highereducation/books/how-to-prove-it/6D2965D625C6836CD4A785A2C843B3DA",
+      "role": "原课程教材",
+      "focus": "读量词、否定和反例章节，分别写出两个量词的位置。"
+    }
+  },
+  "S002": {
+    "lecture": "验证编码是否丢失信息，可以先问不同输入会不会得到相同输出。如果复合映射 g∘f 是单射，那么 f 必须是单射，因为 f 一旦把两点合并，g 就无法把它们重新分开。",
+    "example": "令 f 把 a、b 分别映到 1、2。若 g(1)=1、g(2)=2、g(3)=2，复合映射仍能分清 a、b，即使 g 在整个定义域上不能区分 2、3。",
+    "question": "只知道 f 单射，能保证任意 g∘f 都是单射吗？",
+    "answer": "不能。把 g 换成常值函数，a 和 b 的复合输出立刻相同。需要 g 在 f 的像上单射。",
+    "reading": {
+      "title": "How to Prove It · 第三版",
+      "authors": "Daniel J. Velleman",
+      "year": "2019",
+      "url": "https://www.cambridge.org/highereducation/books/how-to-prove-it/6D2965D625C6836CD4A785A2C843B3DA",
+      "role": "原课程教材",
+      "focus": "读函数复合与单射证明，用定义从输出相等倒推输入相等。"
+    }
+  },
+  "S003": {
+    "lecture": "两个测量可能报告完全相同的信息。先检验右端是否落在列空间，再问零空间中的哪些移动不改变测量，便可区分无解、唯一解和多解。",
+    "example": "仪器给出 x+y=3 和 2x+2y=6。所有解是 (3−t,t)，因为方向 (−1,1) 的两条读数都为零。总和固定，任一分量都不固定。",
+    "question": "第二条读数若改成 7，会得到唯一解吗？",
+    "answer": "无解。第二行始终是第一行的两倍，读数 7 与第一条读数 3 不相容。",
+    "reading": {
+      "title": "18.06SC Linear Algebra",
+      "authors": "Gilbert Strang，MIT",
+      "year": "2011",
+      "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+      "role": "原课程讲义",
+      "focus": "看 Unit I 的列空间、零空间和 Ax=b 的通解。"
+    }
+  },
+  "S004": {
+    "lecture": "先确定一行代表什么，再读表和建模。主键本应唯一时，直接连接带重复主键的表会无声改变样本权重，即使脚本每次运行都得到同一答案。",
+    "example": "测量表两行为 A=2、B=8，原均值为 5。若标签表里 A 出现两次、B 一次，连接后读数为 2、2、8，均值变成 4。用 anyDuplicated 检查预期唯一的键。",
+    "question": "固定随机种子后重跑，能消除这 1 个单位的偏差吗？",
+    "answer": "不能。要确认重复记录的含义，修正连接关系，并在输出中核对分析单位和连接前后的行数。",
+    "reading": {
+      "title": "R for Data Science · 第二版",
+      "authors": "Hadley Wickham、Mine Çetinkaya-Rundel、Garrett Grolemund",
+      "year": "2023",
+      "url": "https://r4ds.hadley.nz/",
+      "role": "原著教材",
+      "focus": "看数据变换、缺失值、导入与项目脚本章节，核对连接时的键与行数。"
+    }
+  },
+  "S005": {
+    "lecture": "Newton 法用当前点的切线近似函数，再将切线的零点作为新估计。导数过小或等于零时，切线不能提供可靠的下一步。",
+    "example": "解 f(x)=x²−2=0，从 x=1 出发，切线斜率为 2，新点为 1−(−1)/2=1.5。再迭代得 1.5−0.25/3≈1.4167。",
+    "question": "从 x=0 启动同一更新会发生什么？",
+    "answer": "f′(0)=0，切线水平，更新中的除法没有定义。可先用包含根的区间选择非零初值。",
+    "reading": {
+      "title": "18.01SC Single Variable Calculus",
+      "authors": "MIT OpenCourseWare",
+      "year": "2010",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+      "role": "原课程讲义",
+      "focus": "读切线近似与 Newton 法，跟着第一步画出切线和横轴交点。"
+    }
+  },
+  "S006": {
+    "lecture": "最小二乘在列空间中寻找离观测最近的点。投影给出唯一拟合值，但若设计列重复，实现该投影的系数可以有许多组。",
+    "example": "只有截距时，y=(1,3) 投影到常数向量，拟合为 (2,2)。残差 (−1,1) 与 (1,1) 内积为零。",
+    "question": "若增加一列完全相同的截距，最优系数和预测怎样变化？",
+    "answer": "任意两系数之和为 2 都最优，训练预测仍为 (2,2)。两列的差成为零空间方向。",
+    "reading": {
+      "title": "18.06SC Linear Algebra",
+      "authors": "Gilbert Strang，MIT",
+      "year": "2011",
+      "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+      "role": "原课程讲义",
+      "focus": "读 Unit II 的最小二乘与投影，检查残差对设计矩阵各列的内积。"
+    }
+  },
+  "S007": {
+    "lecture": "对复合函数求导时，外层梯度必须通过内层坐标变换传回去。二次损失使这个过程可以在纸上核对，二阶项还给出参数方向上的曲率。",
+    "example": "令 z=x+2y，L=z²/2。在 (1,1) 处 z=3，梯度为 (3,6)。沿方向 (2,−1) 走任意距离，z 始终等于 3。",
+    "question": "这个方向的二阶方向导数是多少？",
+    "answer": "为零。Hessian 是列向量 (1,2) 与自身的外积，它与 (2,−1) 相乘得零。",
+    "reading": {
+      "title": "18.02SC Multivariable Calculus",
+      "authors": "MIT OpenCourseWare",
+      "year": "2010",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/",
+      "role": "原课程讲义",
+      "focus": "读偏导数、梯度、链式法则和二阶近似，先写复合映射的维度。"
+    }
+  },
+  "S008": {
+    "lecture": "优化问题要区分数值上能任意接近的上确界与实际达到的最大值。连续性配上紧定义域可保证后者存在。",
+    "example": "在 [0,1] 上 f(x)=x 的最大值为 1。若把右端删掉得到 [0,1)，取 xₙ=1−1/n 可让函数值逼近 1，却永远达不到 1。",
+    "question": "保留两个端点但取消连续性，结论还保证吗？",
+    "answer": "不保证。令 f(x)=x 对 x<1 成立，另设 f(1)=0，上确界仍为 1 且无人达到。",
+    "reading": {
+      "title": "Understanding Analysis · 第二版",
+      "authors": "Stephen Abbott",
+      "year": "2015",
+      "url": "https://link.springer.com/book/10.1007/978-1-4939-2712-8",
+      "role": "原著教材",
+      "focus": "读紧集与连续函数的极值定理，核查闭和有界如何参与结论。"
+    }
+  },
+  "S009": {
+    "lecture": "阳性结果要按两类人出现阳性的概率重新分配权重。即使检测在病例中很灵敏，病例的基础比例也会决定阳性样本的组成。",
+    "example": "在假设的 1,000 人中有 100 名病例。灵敏度 0.8、非病例假阳性率 0.1 时，期望真阳性 80 人、假阳性 90 人，阳性中病例比例为 80/170≈0.47。",
+    "question": "保持两种条件概率不变，把病例比例升到 50%，该比例变为多少？",
+    "answer": "期望真阳性 400、假阳性 50，比例变为 400/450≈0.89。改变的是先验权重。",
+    "reading": {
+      "title": "Stat 110: Introduction to Probability",
+      "authors": "Joe Blitzstein，Harvard University",
+      "year": "开放课程",
+      "url": "https://stat110.hsites.harvard.edu/",
+      "role": "原课程讲义",
+      "focus": "跟读 Bayes 公式和全概率，先按类别切分总样本。"
+    }
+  },
+  "S010": {
+    "lecture": "对同一参数的估计可有相同的期望而有不同的误差。把一个估计量对充分统计量取条件期望，可以剔除给定统计量以后仍存在的额外波动。",
+    "example": "两次独立 Bernoulli(p) 观测。只用 X₁ 估计 p 时方差为 p(1−p)。给定总成功数 S，两个位置可交换，故 E[X₁∣S]=S/2，方差降为 p(1−p)/2。",
+    "question": "若两次观测其实是复制同一次抽样，S/2 的方差还减半吗？",
+    "answer": "不会。这时 S=2X₁，S/2 恰等于 X₁。原结论中的减半依赖两次独立抽样。",
+    "reading": {
+      "title": "Conditional Expectation and Unbiased Sequential Estimation",
+      "authors": "David Blackwell",
+      "year": "1947",
+      "url": "https://doi.org/10.1214/aoms/1177730497",
+      "role": "经典理论原文",
+      "focus": "读给定充分统计量的条件期望如何降低平方损失风险。"
+    }
+  },
+  "S011": {
+    "lecture": "最小二乘斜率和残差正交由代数给出。报告标准误时，还要说明每条观测的不确定性是否相同，误差是否相关。",
+    "example": "过原点回归有 x=(1,2)、y=(1,4)。斜率为 (1+8)/(1+4)=1.8；残差 (−0.8,0.4) 满足 1×(−0.8)+2×0.4=0。",
+    "question": "若两点误差独立，但第二点误差方差是第一点的四倍，原斜率在这两条数据上会自动变化吗？",
+    "answer": "普通最小二乘的算式仍给 1.8。为了利用已知的方差，可改用权重 (1,1/4)，此时加权斜率为 3/2。",
+    "reading": {
+      "title": "多元最小二乘估计",
+      "authors": "Jingbo Liu · STAT 527 · 回归分析",
+      "year": "Fall 2024（部分专题材料标注 2023）",
+      "url": "https://raw.githubusercontent.com/zyt20001010/e3-learning-site/9b59c3d5f58b34211fb32f93102fd6c5b224e851/files/u527-2e87c7fe88bc3ae9.pdf",
+      "role": "原课程讲义",
+      "focus": "读最小二乘的投影推导，分开点估计与其标准误所需的假设。"
+    }
+  },
+  "S012": {
+    "lecture": "可复现实验要复原样本划分和输入版本。只保存一个随机种子，遇到输入顺序变化时，完全相同的随机数可能分配给不同观测。",
+    "example": "脚本抽取第 1、3 行做验证，原行序 A、B、C、D 时对应 A、C。换成 B、A、D、C，仍抽相同行号却得到 B、D。",
+    "question": "哪项记录能让另一人用新行序重建原验证集？",
+    "answer": "保存稳定的样本 ID 列表 A、C 和数据版本，按 ID 连接，再核对数据哈希、缺失项与重复项。",
+    "reading": {
+      "title": "Good Enough Practices in Scientific Computing",
+      "authors": "Greg Wilson 等",
+      "year": "2017",
+      "url": "https://doi.org/10.1371/journal.pcbi.1005510",
+      "role": "研究软件方法原文",
+      "focus": "读保持原始数据、记录步骤以及组织项目文件的建议。"
+    }
+  },
+  "B001": {
+    "lecture": "同一批计算任务既可以是一个预测问题，也可以是一个资源分配问题。先写清决策前知道的量和做完才能看到的量，就不会无意中把未来收益放进输入。",
+    "example": "两项任务已知占用 2、3 小时，预计收益为 5、6 单位，预算为 3 小时且各至多运行一次。对目标“最大化预计总收益”，唯一最优选择是第二项。",
+    "question": "预算升到 5 小时，且两者收益可以相加，新的选择是什么？",
+    "answer": "两项都做，预计收益 11。若评分衡量的是成功概率，则须重新定义联合收益，不能直接沿用相加。",
+    "reading": {
+      "title": "Convex Optimization",
+      "authors": "Stephen Boyd、Lieven Vandenberghe",
+      "year": "2004",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "role": "建模教材",
+      "focus": "读第 1 章数学优化建模，分别标注决策变量、目标与约束。"
+    }
+  },
+  "S013": {
+    "lecture": "无约束最优点超出可行域时，最优解可能位于边界。KKT 条件要求梯度与约束法向平衡，并要求不活跃约束的乘子为零。",
+    "example": "最小化 (x−3)²/2，约束 x≤1。在 x=1 梯度为 −2，拉格朗日量加入 λ(x−1) 后要用 λ=2 抵消，且约束取等号。",
+    "question": "把上界放宽到 4，最优点和乘子分别是多少？",
+    "answer": "最优点回到 3，约束留有余量，乘子为 0。",
+    "reading": {
+      "title": "Convex Optimization",
+      "authors": "Stephen Boyd、Lieven Vandenberghe",
+      "year": "2004",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "role": "优化教材",
+      "focus": "看约束最优性与对偶变量，检查驻点是否也满足原始可行性。"
+    }
+  },
+  "B002": {
+    "lecture": "把“整项选或不选”改成“可选任意比例”，会扩大可行域。最大化时松弛给出上界，预算和各项收益仍取原值。",
+    "example": "两项任务成本均为 2、收益分别为 4 和 3，预算为 3。整数解只能选第一项，收益 4；松弛允许再买第二项的一半，收益 5.5。",
+    "question": "把预算增到 4，上界与可执行解之间还有差距吗？",
+    "answer": "两者都可取完整的两项，收益同为 7。松弛对这一次实例恰好精确。",
+    "reading": {
+      "title": "Convex Optimization",
+      "authors": "Stephen Boyd、Lieven Vandenberghe",
+      "year": "2004",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "role": "优化教材",
+      "focus": "读线性优化与松弛给界的思路，把放宽前后的可行域画在一起。"
+    }
+  },
+  "S014": {
+    "lecture": "把统计函数从 R 翻译到 Python 时，先确定配对规则和输入约束。Python 的 zip 默认遇到较短序列就停止，这会让一部分观测悄悄消失。",
+    "example": "x=[1,2,3]、y=[2,4]。对 zip(x,y) 中的乘积求和只会得到 1×2+2×4=10，第三个 x 没有对应输出。",
+    "question": "若模型必须对每个 x 给出一个残差，函数应如何处理这次输入？",
+    "answer": "在计算前核查 len(x)==len(y)，不相等时抛出带长度信息的异常。若有样本 ID，还需先核对 ID 对应关系。",
+    "reading": {
+      "title": "The Python Tutorial",
+      "authors": "Python Software Foundation",
+      "year": "Python 3 在线文档",
+      "url": "https://docs.python.org/3/tutorial/",
+      "role": "官方教程",
+      "focus": "读控制流、函数及异常处理，核查函数怎样接收变长序列。"
+    }
+  },
+  "B003": {
+    "lecture": "验证一个选项集是否可行，只需加总容量和价值。找到最优选项集则是另一项计算任务。按容量 W 建表的算法需要约 nW 个状态，W 的数值和其编码长度差别很大。",
+    "example": "一件物品的重量和容量均为 1,024。容量写成二进制只需 11 位，但逐容量建表仍要考虑从 0 到 1,024 的位置。",
+    "question": "把容量编码再多加一位到 2,048，按容量的表增加一列还是大约翻倍？",
+    "answer": "大约翻倍。因此 nW 时间通常称为伪多项式时间，不能只凭它断言对二进制输入长度是多项式。",
+    "reading": {
+      "title": "Reducibility Among Combinatorial Problems",
+      "authors": "Richard M. Karp",
+      "year": "1972 年原文，2010 年重刊",
+      "url": "https://www.cs.umd.edu/~gasarch/BLOGPAPERS/Karp.pdf",
+      "role": "复杂性理论原文",
+      "focus": "读归约与背包形式的决策问题，留意数据如何编码。"
+    }
+  },
+  "S015": {
+    "lecture": "一个参数对损失的影响同时取决于它对中间量的影响和中间量对损失的影响。按相反顺序传回这两个局部导数，就能逐个核查参数更新。",
+    "example": "设 h=wx，预测 v=2h，L=(v−1)²/2。x=1、w=1 时 v=2，故 dL/dw=(2−1)×2×1=2。步长 0.1 更新到 w=0.8。",
+    "question": "若把 x 改成 0，损失不为零，w 的梯度是多少？",
+    "answer": "梯度为零，因 h 对 w 的导数为 x=0。损失值和可更新方向提供不同信息。",
+    "reading": {
+      "title": "Learning representations by back-propagating errors",
+      "authors": "David E. Rumelhart、Geoffrey E. Hinton、Ronald J. Williams",
+      "year": "1986",
+      "url": "https://doi.org/10.1038/323533a0",
+      "role": "反向传播方法原文",
+      "focus": "读梯度由输出层逐层传回的链式分解，并标注哪些局部导数相乘。"
+    }
+  },
+  "S016": {
+    "lecture": "核岭回归用相似度矩阵 K 代替显式特征坐标。取目标为残差平方和加 λ 倍函数范数平方，训练点的预测是 K(K+λI)⁻¹y。",
+    "example": "两点互不相似，K=I，观测 y=(2,−2)。λ=1 时系数与预测均为 (1,−1)。每一分量都向 0 缩小。",
+    "question": "改成两点核表示完全相同，K 全为 1，保持 y 和 λ，拟合值是什么？",
+    "answer": "为 (0,0)。两点只能有相同拟合值，而观测大小相等、方向相反。增减自由参数无法在该核下区分它们。",
+    "reading": {
+      "title": "STAT 546 · Kernel Ridge Regression",
+      "authors": "Ruoqing Zhu，University of Illinois",
+      "year": "2026 年课程网页",
+      "url": "https://teazrq.github.io/stat546/notes/rkhs/krr.html",
+      "role": "原课程讲义",
+      "focus": "读核岭回归与表示定理，定位训练点张成子空间和对偶系数。"
+    }
+  },
+  "S017": {
+    "lecture": "一层消息传递先沿边读取邻居信息，再按指定规则汇聚。相同图上的求和与求均值会保留不同的结构信息。",
+    "example": "中心节点有两个邻居，特征为 1 和 3，恒等消息的和为 4、均值为 2。复制一组同样的邻居后，和为 8、均值仍为 2。",
+    "question": "如果训练数据按边随机分割，但验证目标是新节点，这种划分验证了什么？",
+    "answer": "它允许同一节点在训练和验证中出现，检验的是已有节点之间的新边。验证新节点需按节点留出，并限定训练时可见的图信息。",
+    "reading": {
+      "title": "Neural Message Passing for Quantum Chemistry",
+      "authors": "Justin Gilmer 等",
+      "year": "2017",
+      "url": "https://proceedings.mlr.press/v70/gilmer17a.html",
+      "role": "图学习方法原文",
+      "focus": "读 message 与 update 的区分，跟踪消息来自哪一条边、以什么规则汇聚。"
+    }
+  },
+  "S018": {
+    "lecture": "随机梯度可以均值正确却方差很大。若两个样本的梯度包含可预测的差异，同一随机下标在当前点和参考点做差，可以抵消这部分波动。",
+    "example": "两个样本梯度为 g₁(w)=w−1、g₂(w)=w+1。均匀抽样时完整梯度为 w。在参考点 v=0，用 gᵢ(w)−gᵢ(0)+0 得到 w，对两种下标都一样。",
+    "question": "若两个样本的二阶导数也不同，离开参考点后这个校正还总是零方差吗？",
+    "answer": "不一定。梯度差现在可能随下标变化；在均匀抽样且参考点用完整梯度时仍无偏。",
+    "reading": {
+      "title": "Accelerating Stochastic Gradient Descent Using Predictive Variance Reduction",
+      "authors": "Rie Johnson、Tong Zhang",
+      "year": "2013",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2013/file/ac1dd209cbcc5e5d1c6e28598e8cbbe8-Paper.pdf",
+      "role": "方差缩减方法原文",
+      "focus": "看参考点全梯度与同下标梯度差如何组合，比较在参考点处的随机性。"
+    }
+  },
+  "B004": {
+    "lecture": "退火需要能评价候选的成本，不要求成本可微。遇到暂时较差的候选仍可能接受，这给算法跨出局部低谷的机会。",
+    "example": "成本从 4 变成 6。若使用对称提议和 Metropolis 接受规则，升高 2 的接受概率在温度 T=2 时为 exp(−1)≈0.37。",
+    "question": "温度降到 0.5 后，这个较差候选被接受的概率怎样变化？",
+    "answer": "降为 exp(−4)≈0.018。在同样预算下更少接受劣解，但不能由一次运行保证找到全局最优。",
+    "reading": {
+      "title": "Optimization by Simulated Annealing",
+      "authors": "Scott Kirkpatrick、C. Daniel Gelatt、Mario P. Vecchi",
+      "year": "1983",
+      "url": "https://doi.org/10.1126/science.220.4598.671",
+      "role": "模拟退火方法原文",
+      "focus": "看温度如何影响接受劣解的概率，与利用随机梯度的参数更新对照。"
+    }
+  },
+  "S019": {
+    "lecture": "检验一个数值解时，残差小只说明它几乎满足方程。某个方向对右端的影响很弱时，该方向上很大的解误差也能留下很小的残差。",
+    "example": "A 为对角矩阵，两个对角元为 1、0.001。真解 (1,1)，右端为 (1,0.001)。近似解 (1,0) 的残差范数只有 0.001，解的误差范数却等于 1。",
+    "question": "若第二个对角元改为 0.00001，保持真解和近似解不变，残差与误差各怎样变化？",
+    "answer": "残差缩小 100 倍，误差仍为 1。评价求解器需结合条件数或已知真解。",
+    "reading": {
+      "title": "Fundamentals of Numerical Computation · Python 版",
+      "authors": "Tobin A. Driscoll、Richard J. Braun",
+      "year": "在线版",
+      "url": "https://fncbook.com/python/",
+      "role": "数值计算教材",
+      "focus": "读线性系统的条件数，分别计算原系统残差和解误差。"
+    }
+  },
+  "S020": {
+    "lecture": "Newton 步通过二次模型预测驻点。当局部曲率为负时，即便梯度不为零，这一步也可能把最小化问题带向更高的函数值。",
+    "example": "f(x)=x⁴/4−x²/2，在 x=0.2 处 f′=−0.192，f″=−0.88。Newton 方向 −f′/f″≈−0.218，与梯度乘积为正，是上升方向。",
+    "question": "若把局部曲率近似替换为 1，新的方向与下降性质如何？",
+    "answer": "方向为 +0.192，与梯度乘积为负。足够小的正步长能下降，具体步长仍可用线搜索选定。",
+    "reading": {
+      "title": "Numerical Optimization · 第二版",
+      "authors": "Jorge Nocedal、Stephen J. Wright",
+      "year": "2006",
+      "url": "https://link.springer.com/book/10.1007/978-0-387-40065-5",
+      "role": "优化教材",
+      "focus": "看 Newton 方向、下降方向条件和线搜索，留意 Hessian 不正定时的处理。"
+    }
+  },
+  "B005": {
+    "lecture": "在零和博弈里，一方公布混合策略后，对手可选择期望损失最大的列。只需让每一列产生的损失都不超过同一个上界，再把这个上界压低。",
+    "example": "损失矩阵为两阶单位阵。第一行的概率为 p 时，两列的期望损失是 p、1−p。它们的最大值在 p=1/2 达到最小，值为 1/2。",
+    "question": "把左上角损失从 1 改成 2，最优 p 怎样调整？",
+    "answer": "此时最坏损失为 max(2p,1−p)。令两者相等得 p=1/3，博弈值为 2/3。",
+    "reading": {
+      "title": "Convex Optimization",
+      "authors": "Stephen Boyd、Lieven Vandenberghe",
+      "year": "2004",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "role": "对偶理论教材",
+      "focus": "读第 5 章的矩阵博弈例子，以相对的上下界理解双方混合策略。"
+    }
+  },
+  "S021": {
+    "lecture": "只有截距的逻辑回归也足以看到完全分离。模型以 p=1/(1+exp(−β)) 表示成功概率，得分为成功次数减去期望成功次数。",
+    "example": "四个样本有三个成功，得分为 3−4p。令其为零得 p=0.75、β=log 3。若四个均成功，得分为 4(1−p)，任何有限 β 下都大于 0。",
+    "question": "四个都成功时继续运行无惩罚的数值拟合，系数会怎样？",
+    "answer": "β 会朝正无穷移动以提高似然。数值程序停在一个大数，不等于存在有限的极大似然解。",
+    "reading": {
+      "title": "Generalized Linear Models",
+      "authors": "J. A. Nelder、R. W. M. Wedderburn",
+      "year": "1972",
+      "url": "https://www.maths.usyd.edu.au/u/jchan/GLM/Nelder1972GLM.pdf",
+      "role": "广义线性模型原文",
+      "focus": "读似然得分与迭代加权拟合，把工作权重与均值函数联系起来。"
+    }
+  },
+  "S022": {
+    "lecture": "离群值的影响取决于损失如何计价。只拟合一个常数时，平方损失的解是均值，绝对损失的解可以取中位数。这个小模型可用来分辨“稳健”的具体含义。",
+    "example": "数据为 1、2、3、4、100。均值是 22，中位数是 3。将最后一个读数改成 1,000，均值升到 202，中位数仍为 3。",
+    "question": "若把三个最大的读数都换成 1,000，中位数还保持不变吗？",
+    "answer": "不会。排序后第 3 个读数已经变成 1,000。中位数抵抗少量极端值的能力需要污染比例的限制。",
+    "reading": {
+      "title": "稳健与分位数回归",
+      "authors": "Jingbo Liu · STAT 527 · 回归分析",
+      "year": "Fall 2024（部分专题材料标注 2023）",
+      "url": "https://raw.githubusercontent.com/zyt20001010/e3-learning-site/9b59c3d5f58b34211fb32f93102fd6c5b224e851/files/u527-14e35ecabac6a86b.pdf",
+      "role": "原课程讲义",
+      "focus": "读稳健回归和分位数回归，比较平方与绝对损失的最优常数。"
+    }
+  },
+  "S023": {
+    "lecture": "给定 x 后找到收敛时间，与找到一个对所有 x 都有效的时间不同。只要误差峰值随 n 不断移向新区间，逐点收敛仍可伴随严重的整体误差。",
+    "example": "在 [0,1] 定义 fₙ(x)=n 当 0<x<1/n，其余为 0。每个固定 x 最终都取 0，但每个函数的积分等于 1。",
+    "question": "把峰高从 n 改为 1，能否交换极限和积分？",
+    "answer": "此时积分为 1/n，趋于 0，且可由常数 1 支配。虽然仍非一致收敛，在该有限测度空间支配收敛已足够。",
+    "reading": {
+      "title": "Understanding Analysis · 第二版",
+      "authors": "Stephen Abbott",
+      "year": "2015",
+      "url": "https://link.springer.com/book/10.1007/978-1-4939-2712-8",
+      "role": "分析教材",
+      "focus": "读第 6 章函数列，关注一致收敛控制的是整个定义域上的最大误差。"
+    }
+  },
+  "S024": {
+    "lecture": "若新测度 Q 相对参照测度 P 绝对连续，就可用密度比把 Q 下的积分转写为 P 下的加权积分。关键限制在于 P 完全看不到的集合。",
+    "example": "P 在 {a,b} 各放 1/2，Q 放 1/4、3/4。密度比为 1/2、3/2。对指标函数 1{b}，P 下加权期望是 (1/2)×(3/2)=3/4。",
+    "question": "若 P 只在 a 放质量，Q 仍在 b 放 3/4，有没有有限权重能恢复这个期望？",
+    "answer": "没有。1{b} 在 P 下几乎处处为零，任何可积权重乘上它仍为零；此时 Q 对 P 不绝对连续。",
+    "reading": {
+      "title": "Real Analysis: Modern Techniques and Their Applications · 第二版",
+      "authors": "Gerald B. Folland",
+      "year": "1999",
+      "url": "https://www.wiley.com/en-us/Real+Analysis%3A+Modern+Techniques+and+Their+Applications%2C+2nd+Edition-p-9780471317166",
+      "role": "测度论教材",
+      "focus": "读积分及测度变换，尤其是 Radon–Nikodym 导数需要的绝对连续条件。"
+    }
+  },
+  "S025": {
+    "lecture": "普通 bootstrap 从经验分布抽样，只能抽到样本中已经出现的值。对均值这往往适用，但当目标由分布的边界决定时，经验分布的端点会限制其近似。",
+    "example": "样本由两个不同的数 1、3 构成。每次有放回抽两个，最大值为 3 的概率为 1−(1/2)²=3/4。重抽样的最大值永远不会超过 3。",
+    "question": "若真分布连续且上端点未知，能否据此断言端点就是 3？",
+    "answer": "不能。真样本可能尚未接近端点。一般 n 下 bootstrap 最大值等于当前样本最大值的概率趋于 1−exp(−1)，这种正概率原子会破坏某些非退化连续极限的近似。",
+    "reading": {
+      "title": "Bootstrap Methods: Another Look at the Jackknife",
+      "authors": "Bradley Efron",
+      "year": "1979",
+      "url": "https://doi.org/10.1214/aos/1176344552",
+      "role": "重采样方法原文",
+      "focus": "读经验分布重抽样，比较均值和样本最大值的估计所需的支持。"
+    }
+  },
+  "S026": {
+    "lecture": "对一阶耗散系统，常量输入决定平衡水平，衰减率决定接近平衡的速度。单看终点常会混淆这两个量。",
+    "example": "令 x′=2−x，x(0)=0，时间以小时计。解为 x(t)=2(1−exp(−t))，平衡值是 2，初始斜率是每小时 2。",
+    "question": "把方程改成 x′=4−2x，初值相同，平衡值和到达平衡值一半的时间如何变化？",
+    "answer": "平衡值仍为 2，半程时间从 log 2 小时变为 (log 2)/2 小时。增加早期观测有助于区分两个系统。",
+    "reading": {
+      "title": "18.03SC Differential Equations",
+      "authors": "MIT OpenCourseWare",
+      "year": "2011",
+      "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+      "role": "原课程讲义",
+      "focus": "读一阶线性方程、平衡点与稳定性，保留时间及速率的单位。"
+    }
+  },
+  "S027": {
+    "lecture": "离散轨迹的误差会传到参数估计。即使测量完全准确，用粗时间步长去拟合连续动力学也可能产生系统偏差。",
+    "example": "真实方程 x′=−kx，x(0)=1、k=1。时刻 1 的读数为 exp(−1)。若只走一次 Euler 步，用 1−k 拟合该读数，得到 k≈0.632。",
+    "question": "改走两次半步，并选每步衰减系数为正的解，估计值是多少？",
+    "answer": "由 (1−k/2)²=exp(−1)，得 k=2(1−exp(−1/2))≈0.787。估计更接近 1，余下差异来自离散化。",
+    "reading": {
+      "title": "Fundamentals of Numerical Computation · Python 版",
+      "authors": "Tobin A. Driscoll、Richard J. Braun",
+      "year": "在线版",
+      "url": "https://fncbook.com/python/",
+      "role": "数值计算教材",
+      "focus": "读初值问题的 Euler 方法、局部误差和步长收敛实验。"
+    }
+  },
+  "S028": {
+    "lecture": "在一串试验中，发生概率越来越小，并不能单独保证事件最终消失。若概率总和有限，则从任意起点往后的并集概率可由剩余概率之和控制。",
+    "example": "设 P(Aₙ)=1/n²。对 N 很大，P(至少一个 n≥N 的 Aₙ 发生)≤Σₙ≥N 1/n²，右边趋于零。因此无限多次发生的概率为零。",
+    "question": "改成 P(Aₙ)=1/n，并假设各事件独立，会出现什么？",
+    "answer": "概率和发散，独立性允许使用第二 Borel–Cantelli 引理，得无限多次发生的概率为 1。去掉独立性后不能仅凭发散作此判断。",
+    "reading": {
+      "title": "Probability: Theory and Examples · 第五版",
+      "authors": "Rick Durrett",
+      "year": "2019",
+      "url": "https://sites.math.duke.edu/~rtd/PTE/pte.html",
+      "role": "概率论教材",
+      "focus": "读 Borel–Cantelli 引理，区分可求和条件与反向结论的独立性。"
+    }
+  },
+  "S029": {
+    "lecture": "平稳分布描述把链推进一步仍保持不变的初始分布。单点出发的分布是否逐步接近平稳分布，还与周期性有关。",
+    "example": "两状态 A、B 每一步必定互换。从 A 出发，偶数步在 A、奇数步在 B。虽然各时刻的分布不收敛，(1/2,1/2) 仍是平稳分布，A 的长期时间比例也趋于 1/2。",
+    "question": "若每步有 0.1 概率停在原地，其余概率互换，三个结论如何变化？",
+    "answer": "对称迁移仍使 (1/2,1/2) 平稳，长期比例不变；停留消除了周期性，从 A 出发的边缘分布也收敛。",
+    "reading": {
+      "title": "Probability: Theory and Examples · 第五版",
+      "authors": "Rick Durrett",
+      "year": "2019",
+      "url": "https://sites.math.duke.edu/~rtd/PTE/pte.html",
+      "role": "概率论教材",
+      "focus": "读有限马尔可夫链的平稳分布、不可约性与周期性。"
+    }
+  },
+  "S030": {
+    "lecture": "数据不确定性与 Monte Carlo 误差有不同来源。固定数据后增加模拟次数可以逼近同一个后验期望，不能凭模拟消除参数本身的不确定性。",
+    "example": "均匀 Beta(1,1) 先验下观察两次成功、一次失败，后验为 Beta(3,2)，均值 0.6，方差 0.04。独立抽 100 次，样本均值的 Monte Carlo 标准误为 0.02。",
+    "question": "将后验抽样次数增到 400，两个标准差各是多少？",
+    "answer": "样本均值的 Monte Carlo 标准误降为 0.01；后验分布自身的标准差仍是 0.2。",
+    "reading": {
+      "title": "Bayesian Data Analysis · 第三版",
+      "authors": "Andrew Gelman 等",
+      "year": "2013",
+      "url": "https://sites.stat.columbia.edu/gelman/book/",
+      "role": "贝叶斯统计教材",
+      "focus": "先读共轭后验，再看用独立抽样近似后验期望的章节。"
+    }
+  },
+  "S031": {
+    "lecture": "MCMC 通过修正提议过程构造具有指定平稳分布的链。若提议并不对称，仅比较目标概率比会破坏正反方向的平衡。",
+    "example": "在 A、B 上目标质量为 0.8、0.2。提议 A→B 的概率为 1/2，B→A 为 1，留在原地补足概率。A→B 接受率为 min(1,0.2×1/(0.8×0.5))=1/2；反向为 1。",
+    "question": "此时处于平稳状态的 A→B 与 B→A 的每步流量相同吗？",
+    "answer": "相同，分别为 0.8×0.5×0.5=0.2 和 0.2×1×1=0.2。只使用目标比 1/4 则会算错。",
+    "reading": {
+      "title": "Monte Carlo sampling methods using Markov chains and their applications",
+      "authors": "W. K. Hastings",
+      "year": "1970",
+      "url": "https://probability.ca/hastings/hastings.pdf",
+      "role": "MCMC 方法原文",
+      "focus": "由目标密度与正反提议概率写出接受率，核对详细平衡。"
+    }
+  },
+  "B006": {
+    "lecture": "同一个能量函数可用于求最优状态，也可生成按温度加权的状态分布。固定温度问每种状态出现多频繁；降温则逐渐偏向最低能量。",
+    "example": "A、B 两个状态的能量分别为 0、log 3。取 T=1，权重 exp(−E/T) 的比为 1 比 1/3，归一化后 A 的概率为 3/4，最可能状态是 A。",
+    "question": "温度降为 1/2 后，最可能状态和 A 的概率怎样变化？",
+    "answer": "最可能状态仍为 A，概率升为 9/10。低温更集中，却不保证有限步的链已充分混合。",
+    "reading": {
+      "title": "Optimization by Simulated Annealing",
+      "authors": "Scott Kirkpatrick、C. Daniel Gelatt、Mario P. Vecchi",
+      "year": "1983",
+      "url": "https://doi.org/10.1126/science.220.4598.671",
+      "role": "退火方法原文",
+      "focus": "比较固定温度下的采样与逐步降低温度后的寻优。"
+    }
+  },
+  "S032": {
+    "lecture": "重复测量既含个体间差异，也含每次观测的误差。给同一人的所有读数加一个共享随机截距，就会产生组内相关。",
+    "example": "令 Yᵢⱼ=μ+bᵢ+eᵢⱼ，截距方差为 4，独立测量误差的方差为 1，误差与截距独立。同一人两次读数的协方差为 4，相关系数为 4/5。",
+    "question": "每人从两次测量增到四次，其个人平均值的方差从多少变到多少？",
+    "answer": "从 4+1/2=4.5 变为 4+1/4=4.25。重复测量能压低测量噪声，却不会消除个体间方差。",
+    "reading": {
+      "title": "Random-Effects Models for Longitudinal Data",
+      "authors": "Nan M. Laird、James H. Ware",
+      "year": "1982",
+      "url": "https://people.stat.sc.edu/hansont/stat740/LairdWare1982.pdf",
+      "role": "随机效应模型原文",
+      "focus": "从随机截距推导同一个体两次记录的协方差，明确信息共享的单位。"
+    }
+  },
+  "S033": {
+    "lecture": "在解释变量带有独立、均值为零的加性测量噪声时，回归响应与代理变量的总体协方差仍由真实信号决定，代理变量的方差却增大。这令朴素斜率向零收缩。",
+    "example": "真实 X 方差为 4，W=X+U 的误差方差也为 4。若真实斜率为 2，且响应误差独立，则朴素总体斜率为 2×4/(4+4)=1。",
+    "question": "每个样本取两次独立代理测量的平均，朴素斜率变为多少？",
+    "answer": "平均后的误差方差为 2，斜率为 2×4/(4+2)=4/3。重复测量减轻衰减，仍有残余偏差。",
+    "reading": {
+      "title": "Measurement Error in Nonlinear Models · 第二版",
+      "authors": "Raymond J. Carroll 等",
+      "year": "2006",
+      "url": "https://www.routledge.com/Measurement-Error-in-Nonlinear-Models-A-Modern-Perspective-Second-Edition/Carroll-Ruppert-Stefanski-Crainiceanu/p/book/9781584886334",
+      "role": "测量误差教材",
+      "focus": "读经典误差变量模型，核对误差独立性和可靠性比。"
+    }
+  },
+  "S034": {
+    "lecture": "预测下一时刻和预测很远的未来，需要的均值与方差不同。稳定 AR(1) 会逐步忘记初始状态，未来每一步的创新误差则会累积。",
+    "example": "Xₜ₊₁=0.5Xₜ+εₜ₊₁，创新独立、均值为零、方差为 1。已知 Xₜ=4，两步预测均值为 1，预测误差方差为 0.5²+1=1.25。",
+    "question": "把系数改为 1，保持创新不变，远期均值和误差方差呢？",
+    "answer": "均值保持 4，h 步误差方差为 h。随机游走不具备稳定 AR(1) 的均值回归和有限长期预测方差。",
+    "reading": {
+      "title": "Time Series Analysis and Its Applications · 第四版",
+      "authors": "Robert H. Shumway、David S. Stoffer",
+      "year": "2017",
+      "url": "https://link.springer.com/book/10.1007/978-3-319-52452-8",
+      "role": "时间序列教材",
+      "focus": "读平稳 AR 模型的条件预测及多步预测误差。"
+    }
+  },
+  "S035": {
+    "lecture": "滤波利用截至当前的观测。在平滑中，一条未来观测也能修正对过去状态的认识，因为它与过去状态共享随机成分。",
+    "example": "设静态状态 X 的先验为 N(0,1)，观测 Yₜ=X+εₜ。两个误差独立服从 N(0,1)，且独立于 X。读数依次为 2、4。只看到第一次时，后验均值为 1、方差为 1/2。两次都看到后，后验均值为 2、方差为 1/3。",
+    "question": "如果第二次只是重复保存第一次记录，且读数也为 2，更新方差还应降到 1/3 吗？",
+    "answer": "不应。完全复制的记录没有独立信息，后验仍是均值 1、方差 1/2；重复计算相当于把同一次采样算了两遍。",
+    "reading": {
+      "title": "Bayesian Filtering and Smoothing · 第二版",
+      "authors": "Simo Särkkä、Lennart Svensson",
+      "year": "2023",
+      "url": "https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf",
+      "role": "滤波与平滑教材",
+      "focus": "对照线性高斯滤波和后向平滑，记录每一步允许使用的观测。"
+    }
+  },
+  "S036": {
+    "lecture": "Kaplan–Meier 用事件发生前仍在风险集的人数计算条件存活概率。竞争事件一旦发生，会排除目标事件，须将这种概率损失计入累积发生率。",
+    "example": "四人起初均在风险中。时刻 1 有一人先发生竞争事件，时刻 2 有一人发生目标事件，无失访。目标事件的累积发生率为 (1−1/4)×(1/3)=1/4。",
+    "question": "若时刻 1 的竞争事件被当作普通删失，1 减目标事件的 Kaplan–Meier 估计为多少？",
+    "answer": "为 1/3。这个量和在竞争事件真实存在时观察到目标事件的概率不同。",
+    "reading": {
+      "title": "Survival Analysis: Techniques for Censored and Truncated Data",
+      "authors": "John P. Klein、Melvin L. Moeschberger",
+      "year": "2003，第二版",
+      "url": "https://link.springer.com/book/10.1007/b97377",
+      "role": "生存分析教材",
+      "focus": "分别阅读乘积极限估计和竞争风险的累积发生概率，核对风险集。"
+    }
+  },
+  "S037": {
+    "lecture": "每个粒子代表一个候选隐状态。观测到来后，旧权重乘以观测在该状态下的似然，再统一归一化。权重过度集中会使名义粒子数高估有效信息。",
+    "example": "两个粒子权重起初各 1/2，观测似然分别为 0.9 和 0.1。新权重为 0.9、0.1，有效样本量 1/(0.9²+0.1²)≈1.22。",
+    "question": "若观测在两个状态下的似然都极小但相等，归一化权重与有效样本量会怎样？",
+    "answer": "各为 1/2，有效样本量为 2。权重均衡只说明相对证据相同，模型给这条观测的总体概率仍可能很低。",
+    "reading": {
+      "title": "Bayesian Filtering and Smoothing · 第二版",
+      "authors": "Simo Särkkä、Lennart Svensson",
+      "year": "2023",
+      "url": "https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf",
+      "role": "滤波与平滑教材",
+      "focus": "看粒子滤波中的似然加权、归一化与有效样本量。"
+    }
+  },
+  "S038": {
+    "lecture": "给定观测时，哪些参数能分开估计取决于输入产生的回归量是否独立。重复同一输入可以降低噪声，但可能永远无法分开参数。",
+    "example": "设 y=a+bu。若只在 u=1 测得 y=3，所有 a+b=3 的组合均可解释。再在 u=0 得到 y=1，就有 a=1、b=2。",
+    "question": "第二次改在 u=1.001 而非 0，理论上仍能识别吗？",
+    "answer": "无噪声时可以，但 b 要由两读数之差除以 0.001，极小的测量误差会被大幅放大。唯一性与稳定性需分别判断。",
+    "reading": {
+      "title": "System Identification: Theory for the User · 第二版",
+      "authors": "Lennart Ljung",
+      "year": "1999",
+      "url": "https://rt.isy.liu.se/en/books/sysid/",
+      "role": "系统辨识教材",
+      "focus": "读输入设计与持续激励，区分在一种输入下拟合与跨输入验证。"
+    }
+  },
+  "B007": {
+    "lecture": "已知参数能否恢复状态、能否从数据区分参数，以及能否评价一个新干预，是三个需分别证明的问题。即使一种输入下能准确恢复当前状态，也可能无法外推到另一输入。",
+    "example": "设 x₁=ax₀+bu，x₀=1，直接测 x₁。u=1 时观测为 3，状态 x₁ 已知；参数 (1,2) 与 (2,1) 均符合，而在 u=0 下预测分别为 1、2。",
+    "question": "再随机指定一次 u=0 并得到 x₁=1，在假设相同初值与参数不变时可排除哪一组？",
+    "answer": "排除 (2,1)。新增输入带来的判别依赖干预语义明确、其他生成条件保持可比。",
+    "reading": {
+      "title": "Identification in Parametric Models",
+      "authors": "Thomas J. Rothenberg",
+      "year": "1971",
+      "url": "https://doi.org/10.2307/1913267",
+      "role": "识别理论原文",
+      "focus": "从不同参数能否产生同一观测分布入手，再与已知模型下的状态恢复作比较。"
+    }
+  },
+  "S039": {
+    "lecture": "特征值描述某些不变方向上的伸缩。非正规矩阵可能沿另一些方向产生很强的暂时放大，因此不能只报最大特征值来判断单步误差。",
+    "example": "A 的两行为 (0,10)、(0,0)。两个特征值都为 0，但单位向量 (0,1) 被映到 (10,0)，所以谱范数为 10。",
+    "question": "连续应用 A 两次，向量会怎样？",
+    "answer": "A² 是零矩阵，第二次输出必为零。长期消失与第一步可能放大十倍可以同时成立。",
+    "reading": {
+      "title": "Matrix Analysis · 第二版",
+      "authors": "Roger A. Horn、Charles R. Johnson",
+      "year": "2012 年纸本，2013 年电子版",
+      "url": "https://www.cambridge.org/highereducation/books/matrix-analysis/FDA3627DC2B9F5C3DF2FD8C3CC136B48",
+      "role": "矩阵分析教材",
+      "focus": "读 Hermitian 矩阵的谱范数，再与非正规矩阵的奇异值比较。"
+    }
+  },
+  "S040": {
+    "lecture": "预条件改变迭代时看到的方程尺度，仍须用原方程核对解。把所有方向一同放大并不能改善条件数，按不同方向的尺度分别校正才可能有效。",
+    "example": "取 A=diag(1,100)，以 M=diag(1,100) 为预条件矩阵，M⁻¹A=I。若取 M=100I，则 M⁻¹A=diag(0.01,1)，条件数仍是 100。",
+    "question": "只以预条件残差小于阈值停止，给 M 乘一个很大的常数会怎样？",
+    "answer": "同一近似解的预条件残差将变小，即使原残差没有改变。比较算法时应使用同一个原方程残差标准。",
+    "reading": {
+      "title": "Numerical Linear Algebra",
+      "authors": "Lloyd N. Trefethen、David Bau III",
+      "year": "1997",
+      "url": "https://people.maths.ox.ac.uk/trefethen/text.html",
+      "role": "数值线性代数教材",
+      "focus": "读 Krylov 迭代和预条件；回到原始 Ax=b 的残差再判断精度。"
+    }
+  },
+  "S041": {
+    "lecture": "从矩生成函数推上尾界，要先控制和的指数矩。独立性允许把它分解成各项指数矩的乘积，由此得到随样本量指数衰减的尾概率。",
+    "example": "Xᵢ 独立且以相同概率取 ±1。E exp(λXᵢ)=cosh(λ)≤exp(λ²/2)。对平均值使用 Markov 不等式后优化 λ，得到 P(平均值≥t)≤exp(−nt²/2)，t>0。",
+    "question": "若所有 Xᵢ 都等于同一个随机符号，P(平均值≥0.5) 等于多少？",
+    "answer": "为 1/2，无论 n 多大。每项边缘分布仍是原来的分布，失效发生在指数矩乘积分解这一步。",
+    "reading": {
+      "title": "High-Dimensional Probability",
+      "authors": "Roman Vershynin",
+      "year": "2018 年初版",
+      "url": "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.html",
+      "role": "高维概率教材",
+      "focus": "读次高斯矩生成函数与 Chernoff 界，对照独立和完全依赖的样本。"
+    }
+  },
+  "S042": {
+    "lecture": "稀疏惩罚可以偏向较少非零系数，但数据列一旦完全重复，观测并不告诉我们应选哪一列。恢复真实支持集还需要设计矩阵能分辨这些方向。",
+    "example": "两列特征完全一样。对需拟合的总系数 c>0，只要 b₁+b₂=c 且 b₁,b₂≥0，预测相同，惩罚 λ乘(b₁+b₂) 也相同。(c,0) 与 (0,c) 因而打平。",
+    "question": "如果用额外验证数据但仍保持两列完全相同，能选出真正的变量吗？",
+    "answer": "不能。无论样本数多少，这两组系数在这类数据中都有相同预测。需要列间变化、额外测量或明确的结构约束。",
+    "reading": {
+      "title": "Regression Shrinkage and Selection Via the Lasso",
+      "authors": "Robert Tibshirani",
+      "year": "1996",
+      "url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x",
+      "role": "Lasso 方法原文",
+      "focus": "读绝对值惩罚如何产生稀疏系数，结合重复列分析系数唯一性。"
+    }
+  },
+  "S043": {
+    "lecture": "为每个训练点附上独立的随机正负号，考察函数类能多好地匹配这些无意义标签。若可随意拟合符号，统一风险控制通常比只看一个预先固定的函数更困难。",
+    "example": "只有两个函数，分别恒为 +1 或 −1。两个固定样本上，经验 Rademacher 复杂度为 E abs(σ₁+σ₂)/2。符号相同时取 1，不同时取 0，故为 1/2。",
+    "question": "如果函数类能在这两个不同训练点上独立选择两种符号，复杂度是多少？",
+    "answer": "每次都能选 f(xᵢ)=σᵢ，两项乘积都为 1，所以复杂度为 1。变的是函数类，而非观测数。",
+    "reading": {
+      "title": "Rademacher and Gaussian Complexities: Risk Bounds and Structural Results",
+      "authors": "Peter L. Bartlett、Shahar Mendelson",
+      "year": "2002",
+      "url": "https://www.jmlr.org/papers/v3/bartlett02a.html",
+      "role": "经验复杂度原文",
+      "focus": "读经验 Rademacher 复杂度的定义，先固定两个训练点，再对随机符号求期望。"
+    }
+  },
+  "S044": {
+    "lecture": "对称矩阵受扰后，特征值可很接近原值，但特征方向是否稳定还取决于相邻特征值之差。把方向直接相减，还要先解决正负号约定。",
+    "example": "对角线为 2、1、两个非对角元为 ε 的矩阵，其主轴转角 θ 满足 tan(2θ)=2ε。若 ε=0.1，θ≈0.099 弧度。",
+    "question": "若把两个对角元都设为 1，ε 仍为正且很小，主轴会落在哪？",
+    "answer": "在 (1,1) 方向，与第一坐标轴夹角为 45°。原矩阵特征值重合，原先就没有唯一的一维主轴。",
+    "reading": {
+      "title": "A useful variant of the Davis–Kahan theorem for statisticians",
+      "authors": "Yi Yu、Tengyao Wang、Richard Samworth",
+      "year": "2015",
+      "url": "https://arxiv.org/abs/1405.0680",
+      "role": "谱扰动理论原文",
+      "focus": "读特征子空间误差界，定位分母的谱间隙并区分符号与子空间。"
+    }
+  },
+  "S045": {
+    "lecture": "构造两个参数值，若它们产生的数据很难区分，任何估计量都无法在两者上同时非常准确。用哪一个参数离估计值更近即可把估计变成检验。",
+    "example": "一次 Bernoulli 观测，候选成功率分别为 0.4、0.6。等先验时见 1 选 0.6、见 0 选 0.4，最小平均误判概率为 0.4。只要判错，估计误差绝对值就至少为 0.1。",
+    "question": "能由此给出两点上最大平方风险的一个下界吗？",
+    "answer": "能。平均平方风险至少为 0.4×0.1²=0.004，最大风险不小于平均风险。这是可证明的下界，未必是最佳常数。",
+    "reading": {
+      "title": "Introduction to Nonparametric Estimation",
+      "authors": "Alexandre B. Tsybakov",
+      "year": "2009",
+      "url": "https://link.springer.com/book/10.1007/b13794",
+      "role": "统计下界教材",
+      "focus": "读两点法，把估计误差与在两个候选分布间的最优检验联系起来。"
+    }
+  },
+  "S046": {
+    "lecture": "证明某个检验在样本量足够时能识别稀疏信号，并不同时给出高效实现。即使穷举全部支持集可行于纸面，维数增加也会改变运行成本。",
+    "example": "已知 100 个特征中恰选 3 个，穷举需检查 161,700 种支持。若恰选 4 个则有 3,921,225 种。把每个支持的检验时间固定，搜索成本仍差二十余倍。",
+    "question": "这个计数足以证明一切算法都要检查几百万个支持吗？",
+    "answer": "不足。它只给出所选算法的成本。要论证其他算法也受限，需要归约、复杂性假设或对指定算法类的下界。",
+    "reading": {
+      "title": "Complexity Theoretic Lower Bounds for Sparse Principal Component Detection",
+      "authors": "Quentin Berthet、Philippe Rigollet",
+      "year": "2013",
+      "url": "https://proceedings.mlr.press/v30/Berthet13.html",
+      "role": "统计与计算界限研究原文",
+      "focus": "读稀疏主成分检测的统计阈值及条件性计算下界，核清复杂性假设。"
+    }
+  },
+  "B008": {
+    "lecture": "在同一估计问题中，数据少、模型类受限、求解不充分和舍入误差都会改变结果。要判断主因，先固定其余环节再比较。",
+    "example": "一维稀疏估计最小化 (b−z)²/2+λ abs(b)。取 z=1、λ=0.2，精确解为 0.8。算法返回 0.7 时相对样本目标解的参数误差是 0.1；若观测量换成 1.1，精确解自身会变到 0.9。",
+    "question": "只把原算法继续迭代到精确解 0.8，能消除什么误差？",
+    "answer": "能消除该样本目标上的优化误差。惩罚引入的收缩、观测 z 的随机性与计算时的舍入需各自评估。",
+    "reading": {
+      "title": "The Tradeoffs of Large Scale Learning",
+      "authors": "Léon Bottou、Olivier Bousquet",
+      "year": "2007",
+      "url": "https://leon.bottou.org/publications/pdf/nips-2007.pdf",
+      "role": "统计与计算权衡原文",
+      "focus": "对照逼近、估计与优化误差，再单独记录有限精度带来的数值误差。"
+    }
+  },
+  "S048": {
+    "lecture": "在混杂因素各层分别比较处理与对照，再用同一个目标人群的层权重平均。不同处理组各自的构成人数不能直接代替目标权重。",
+    "example": "目标人群两层等大。在假设成立时，处理下层均值为 8、4，对照下为 6、3，标准化平均效应为 (2+1)/2=1.5。",
+    "question": "若目标人群中第二层占 80%，其余条件和层内均值不变，平均效应是多少？",
+    "answer": "0.2×2+0.8×1=1.2。若某层根本无人接受处理，层内处理均值无法仅凭该数据估计。",
+    "reading": {
+      "title": "Causal Inference: What If",
+      "authors": "Miguel A. Hernán, James M. Robins",
+      "year": "2020",
+      "url": "https://miguelhernan.org/whatifbook",
+      "role": "因果推断教材",
+      "focus": "读标准化的识别公式，逐项解释一致性、条件可交换性与正值性。"
+    }
+  },
+  "S047": {
+    "lecture": "条件处理效应描述在给定特征下，处理与不处理的预期结果相差多少。把它变成决策规则，还要明确成本和结果的效用单位。",
+    "example": "两类人各占一半，处理相对无处理的收益为 3 或 1，每次处理成本为 2。仅处理第一类比全部不处理多得平均净收益 (3−2)/2=0.5。",
+    "question": "处理成本降为 0.5 后，最优规则和净收益如何变化？",
+    "answer": "两类都应处理，净增益为 [(3−0.5)+(1−0.5)]/2=1.5。若规则由数据选出，价值应在独立样本上评价。",
+    "reading": {
+      "title": "Policy Learning With Observational Data",
+      "authors": "Susan Athey、Stefan Wager",
+      "year": "2021",
+      "url": "https://doi.org/10.3982/ECTA15732",
+      "role": "策略学习原文",
+      "focus": "读策略价值与学习后的独立评价，区分条件效应和给定成本后的选择。"
+    }
+  },
+  "S049": {
+    "lecture": "对处理下平均结局，增广逆概率公式用预测加上加权残差。倾向概率和结局回归都有误差时，残余偏差含两类误差的乘积。",
+    "example": "没有协变量，真实处理概率 e=0.5，处理均值 m=2。使用 ê=0.4、m̂=3，增广估计式的期望为 3+(0.5/0.4)(2−3)=1.75，偏差为 −0.25。",
+    "question": "只把 ê 修正为 0.5，或只把 m̂ 修正为 2，会怎样？",
+    "answer": "任一项修正都使期望回到 2。这里仍假设处理效应可识别且处理概率非零；交叉拟合本身无法修复未测混杂。",
+    "reading": {
+      "title": "Double/debiased machine learning for treatment and structural parameters",
+      "authors": "Victor Chernozhukov 等",
+      "year": "2018",
+      "url": "https://doi.org/10.1111/ectj.12097",
+      "role": "正交估计方法原文",
+      "focus": "看 nuisance functions 的乘积余项，核查交叉拟合解决的是哪一种数据复用。"
+    }
+  },
+  "B009": {
+    "lecture": "对观察到的处理组预测结局，并不直接回答更换处理的效果。决策层还需要给不同结局和行动分配效用，才能判断是否采取处理。",
+    "example": "两层各占一半，假设随机分配充分且可识别，处理效应分别为 +4、−2。总平均效应为 1。只治疗第一层，相对全不治疗的平均收益为 2。",
+    "question": "若每次治疗还需承担与结局同量纲的 3 单位成本，原个体规则的净增益是多少？",
+    "answer": "为 0.5×(4−3)=0.5。全部治疗的净增益则为 1−3=−2。目标量改变后，预测结局的均值并未因此改变。",
+    "reading": {
+      "title": "Causal Inference: What If",
+      "authors": "Miguel A. Hernán, James M. Robins",
+      "year": "2020",
+      "url": "https://miguelhernan.org/whatifbook",
+      "role": "因果目标与决策的理论背景",
+      "focus": "把条件风险与潜在结局区别开来，再在同一人群上定义规则价值。"
+    }
+  },
+  "S050": {
+    "lecture": "估计方程的随机误差如何变为参数误差，取决于总体方程在真值处有多陡。若一阶导数为零，通常的根号 n 展开可能不能使用。",
+    "example": "以均值为零、有限正方差的独立同分布 Xᵢ 为例。解 θ³=样本均值，则 θ̂ 是样本均值的实立方根。均值的典型误差为 1/√n，立方根把尺度改为 1/n^(1/6)。",
+    "question": "把方程改为 θ=样本均值，误差尺度会怎样？",
+    "answer": "恢复到 1/√n。第一种方程的总体零点是唯一的，但在零点处的导数为零；一致性与通常渐近正态性要分开证明。",
+    "reading": {
+      "title": "Asymptotic Statistics",
+      "authors": "A. W. van der Vaart",
+      "year": "1998",
+      "url": "https://www.cambridge.org/core/books/asymptotic-statistics/A3C7DAD3F7E66A1FA60E9C8FE132EE1D",
+      "role": "渐近理论教材",
+      "focus": "读 Z 估计与局部线性展开，核对总体方程导数非零的条件。"
+    }
+  },
+  "S051": {
+    "lecture": "把随机变量看成 L² 中的向量，内积为两变量乘积的期望。条件期望是在可用信息生成的闭子空间上的投影，投影误差与该子空间内每个变量都正交。",
+    "example": "四个等概率结果的 Y 为 0、2、3、5，只知道属于前两项还是后两项。条件均值依次是 1、1、4、4，残差为 −1、1、−1、1，在每组内和为零。",
+    "question": "若可用信息缩减到两组也无法区分，最佳平方误差预测是多少？",
+    "answer": "只能选常数 E[Y]=2.5。信息子空间缩小，最小平方误差不会下降。",
+    "reading": {
+      "title": "Real Analysis: Modern Techniques and Their Applications · 第二版",
+      "authors": "Gerald B. Folland",
+      "year": "1999",
+      "url": "https://www.wiley.com/en-us/Real+Analysis%3A+Modern+Techniques+and+Their+Applications%2C+2nd+Edition-p-9780471317166",
+      "role": "泛函分析教材",
+      "focus": "读 Hilbert 空间中的正交投影，把例子的函数空间和内积写出来。"
+    }
+  },
+  "S052": {
+    "lecture": "观察经过压缩的变量时，能推断的有关原变量的信息取决于压缩保留了哪些区别。确定性后处理不能创造关于上游变量的额外互信息。",
+    "example": "X 均匀取 0、1、2、3。观察其奇偶 Y，H(X)=2 bit，H(Y)=1 bit。因为 Y 完全由 X 决定，I(X;Y)=1 bit，剩余条件熵为 1 bit。",
+    "question": "若再将 Y 映到同一个常数 Z，I(X;Z) 和 H(X∣Z) 分别为多少？",
+    "answer": "互信息为 0，条件熵回到 2 bit。压缩后无法从 Z 恢复原先的奇偶信息。",
+    "reading": {
+      "title": "Elements of Information Theory · 第二版",
+      "authors": "Thomas M. Cover、Joy A. Thomas",
+      "year": "2006",
+      "url": "https://www.wiley.com/en-us/Elements+of+Information+Theory%2C+2nd+Edition-p-9780471241959",
+      "role": "信息论教材",
+      "focus": "读熵、互信息和数据处理不等式，用确定性映射构造信息损失的例子。"
+    }
+  },
+  "S053": {
+    "lecture": "给定一个上界，路径在截止时间以前到达过它，不要求最后位置仍在它之上。布朗运动在首次到达后的对称性，能把越界后又返回的路径计入首达概率。",
+    "example": "从 0 出发的标准布朗运动在 T=1 前到达 1 的概率为 2P(B₁≥1)≈0.3173，而只查看终点会给约 0.1587。",
+    "question": "在有限时间网格上模拟并仅检查网格值是否越界，所得首达概率会往哪个方向偏？",
+    "answer": "通常偏低。路径可以在相邻观测之间越过屏障后又返回，网格会漏记这样的事件。",
+    "reading": {
+      "title": "Brownian Motion",
+      "authors": "Peter Mörters、Yuval Peres",
+      "year": "2008 年作者稿",
+      "url": "https://www.stat.berkeley.edu/~aldous/205B/bmbook.pdf",
+      "role": "随机过程教材",
+      "focus": "读布朗运动反射原理，区分到达过屏障与终点越过屏障。"
+    }
+  },
+  "S054": {
+    "lecture": "随机微分方程的一步转移同时有可预测的漂移与随机增量。即使漂移的近似很准，扩散的离散化仍可能扭曲转移方差。",
+    "example": "对 dX=−X dt+dW，X₀=0，精确一步方差为 (1−exp(−2h))/2。h=0.5 时约为 0.316；Euler–Maruyama 第一步为 ΔW，方差为 0.5。",
+    "question": "若步长减半再走两步抵达同一时刻，Euler 方差是多少？",
+    "answer": "为 0.25×(0.75²+1)=0.390625，比原来的 0.5 更接近精确值。固定截止时刻才能公平比较两种步长。",
+    "reading": {
+      "title": "Applied Stochastic Differential Equations",
+      "authors": "Simo Särkkä, Arno Solin",
+      "year": "2019",
+      "url": "https://users.aalto.fi/~asolin/sde-book/sde-book.pdf",
+      "role": "随机微分方程教材",
+      "focus": "看线性 SDE 的精确转移及 Euler–Maruyama 近似，分别比较均值和方差。"
+    }
+  },
+  "B010": {
+    "lecture": "平均梯度描述平均运动，噪声则决定实际轨迹围绕平均值的波动。固定步长即使使均值收敛，也可能在最优点附近留下持续的随机方差。",
+    "example": "令 wₖ₊₁=(1−η)wₖ+ηξₖ，初值固定，噪声各步独立、均值为零、方差为 1。当 0<η<2，稳态方差解 V=(1−η)²V+η²，得 V=η/(2−η)。",
+    "question": "把 η 从 1/2 降到 1/4，稳态方差和均值收缩速度怎样变化？",
+    "answer": "方差由 1/3 降到 1/7，均值每步乘子由 1/2 增到 3/4。轨迹波动更小，但每步偏差衰减更慢。",
+    "reading": {
+      "title": "A Stochastic Approximation Method",
+      "authors": "Herbert Robbins、Sutton Monro",
+      "year": "1951",
+      "url": "https://www.columbia.edu/~ww2040/8100F16/RM51.pdf",
+      "role": "随机近似原文",
+      "focus": "读带噪观测的递推更新，对照固定步长与逐渐下降的步长。"
+    }
+  },
+  "S055": {
+    "lecture": "在部分观测系统中，多采集几次同一种读数不一定能分清参数。让输入激发某个动态方向，才能把其作用传到传感器。",
+    "example": "设隐状态 xₜ、观测位置 yₜ，满足 xₜ₊₁=xₜ+buₜ、yₜ₊₁=yₜ+xₜ，初始均为 0。所有 u 都为零时所有位置都为零，任意 b 都拟合。若 u₀=1、其余为 0，则 y₂=b。",
+    "question": "只记录到时刻 1，改变 u₀ 后能估计 b 吗？",
+    "answer": "不能。此时 y₁=x₀=0，输入的影响还未到达位置传感器。关键是输入方向与观测时间共同决定的信息。",
+    "reading": {
+      "title": "Underactuated Robotics · Chapter 18: System Identification",
+      "authors": "Russ Tedrake",
+      "year": "在线讲义",
+      "url": "https://underactuated.mit.edu/sysid.html",
+      "role": "系统辨识原课程讲义",
+      "focus": "读第 6 讲的单步预测与输出误差模型，再看第 31–35 页的可辨识性讨论。列出哪些输入和观测时刻能区分两组参数。"
+    }
+  },
+  "S056": {
+    "lecture": "价值更新将当期奖励与后继状态的价值相加。折扣低于 1 时，两个候选价值函数的差异最多按折扣比例传播，因此反复更新可逼近固定点。",
+    "example": "单个状态每步回到自身，奖励恒为 1、折扣 γ=0.5。方程 V=1+0.5V 的解为 2。从 0 开始迭代，依次得到 1、1.5、1.75。",
+    "question": "若改为 γ=1 且任务永不终止，有限价值固定点还存在吗？",
+    "answer": "不存在。每步仍累积 1，回报发散；需要改用有限时域、平均回报或其他合适的目标。",
+    "reading": {
+      "title": "Reinforcement Learning: An Introduction",
+      "authors": "Richard S. Sutton、Andrew G. Barto",
+      "year": "2018",
+      "url": "https://mitpress.mit.edu/9780262039246/reinforcement-learning/",
+      "role": "强化学习教材",
+      "focus": "读有限 MDP 的 Bellman 方程以及折扣造成的压缩性质。"
+    }
+  },
+  "S057": {
+    "lecture": "更新一次行动价值之前，先说明下一步是按某个策略行动，还是假定总能选到最好的行动。两种目标的差异在同一条转移上就能算出来。",
+    "example": "某次即时奖励为 1，折扣为 0.5，下一状态两项行动价值估计为 2、6。Q-learning 的目标为 1+0.5×6=4。若用等概率策略的期望目标，则为 1+0.5×4=3。",
+    "question": "只把行为策略改得更倾向选价值 2 的行动，给定这一条转移，Q-learning 的目标会怎样？",
+    "answer": "在同一后继状态及相同 Q 数值下仍为 4。行为策略影响未来看到哪些转移，长期能否学习依赖探索和支持。",
+    "reading": {
+      "title": "Reinforcement Learning: An Introduction",
+      "authors": "Richard S. Sutton、Andrew G. Barto",
+      "year": "2018",
+      "url": "https://mitpress.mit.edu/9780262039246/reinforcement-learning/",
+      "role": "强化学习教材",
+      "focus": "读 TD 与控制的更新目标，区分按目标策略求均值和按最大行动取值。"
+    }
+  },
+  "S058": {
+    "lecture": "用经验均值选行动会把偶然好看的少量样本看得过重。UCB 在有界奖励模型中给少试过的行动较大的探索项，让收集信息也能影响当前选择。",
+    "example": "在总试验 t=10 时，A、B 分别试过 8、2 次，经验均值为 0.6、0.5。取上界分数均值+√(2 log(t)/次数)，约为 1.36、2.02，应选 B。",
+    "question": "若两项次数相同且用同一置信系数，选择由什么决定？",
+    "answer": "探索项相消，选择经验均值较大者。上界分数可以超过 1，它是选行动的索引，不能读成成功概率。",
+    "reading": {
+      "title": "Finite-time Analysis of the Multiarmed Bandit Problem",
+      "authors": "Peter Auer; Nicolò Cesa-Bianchi; Paul Fischer",
+      "year": "2002",
+      "url": "https://people.eecs.berkeley.edu/~russell/classes/cs294/s11/readings/Auer%2Bal%3A2002.pdf",
+      "role": "Bandit 方法原文",
+      "focus": "读置信上界索引中经验均值和样本次数的作用，核对有界奖励假设。"
+    }
+  },
+  "B011": {
+    "lecture": "两人零和博弈中，每轮都可以改变策略。对行玩家，把实际累计收益与事后始终选同一行的最高累计收益比较；列玩家反向比较。两人的平均外部遗憾相加，给出平均混合策略的鞍点差距上界。",
+    "example": "匹配硬币的收益为相同取 1、不同取 −1。行方各半、列方以 0.75 出正面，行方若始终出正面能得 0.5，列方对均匀行策略的收益空间为零，故此平均策略对的差距为 0.5。",
+    "question": "若双方平均策略都各半，末轮恰好双方都出正面，两个结论怎样变化？",
+    "answer": "平均策略的鞍点差距为零。末轮的纯策略对仍可被单方偏离利用，平均无悔并不保证最后一轮已到均衡。",
+    "reading": {
+      "title": "Online Learning and Online Convex Optimization",
+      "authors": "Shai Shalev-Shwartz",
+      "year": "2012",
+      "url": "https://ece.iisc.ac.in/~aditya/E1245_Online_Prediction_Learning_F2015/Shalev-Shwartz-OLsurvey.pdf",
+      "role": "方法专著",
+      "focus": "读在线损失与比较器的定义，再把两名玩家针对固定行动的偏离收益相加。"
+    }
+  },
+  "S059": {
+    "lecture": "第一阶段治疗 A₀ 会改变下一次化验 L₁，医生又根据 L₁ 决定 A₁。要比较两段治疗方案，应在各方案下分别生成 L₁ 的分布，再平均终点。只在固定 L₁ 的人中比较 A₀ 会切断经 L₁ 发生的那部分效应。",
+    "example": "设 A₀ 使指标异常率从 0.6 降至 0.2。统一给 A₁=0 时，异常者终点风险 0.5，正常者 0.1。在序贯识别条件下，两条方案风险为 0.34 和 0.18。",
+    "question": "如果异常者总在第二阶段治疗，原先哪个量最先失去数据支持？",
+    "answer": "缺少 L₁ 异常且 A₁=0 的结局均值。它以正权重进入两种标准化风险；需要新数据、外推模型或改选有支持的方案。",
+    "reading": {
+      "authors": "Miguel A. Hernán、James M. Robins",
+      "year": "2020",
+      "title": "Causal Inference: What If",
+      "role": "作者教材",
+      "url": "https://miguelhernan.org/whatifbook",
+      "focus": "读第三部分的治疗–混杂反馈与纵向 g 公式，对照每一期的决策时点。"
+    }
+  },
+  "S060": {
+    "lecture": "控制器先确定优化时能看到什么。完整状态已知时，LQR 用线性反馈权衡状态偏差和控制代价；在线性高斯且满足分离条件时，LQG 先滤波再反馈。行动有硬上限时，未来可行性要进入优化。",
+    "example": "一步系统 x′=x+u，代价 (x+u)²+u²。令导数为零得 u=−x/2。观测后状态均值为 2，方差只给期望代价加常数，于是选 −1。",
+    "question": "把这一回合的行动范围缩为 [−0.5,0.5]，最优决策是什么？",
+    "answer": "一维凸目标在可行区间的最近端点取最低值，所以选 −0.5。多步情形一般需要联合优化后续可行动作。",
+    "reading": {
+      "authors": "Russ Tedrake",
+      "year": "在线课程版",
+      "title": "Underactuated Robotics",
+      "role": "作者讲义",
+      "url": "https://underactuated.mit.edu/",
+      "focus": "读动态规划与 LQR 部分，核对状态、控制变量、代价和可行域。"
+    }
+  },
+  "S061": {
+    "lecture": "固定目标策略 π，再问日志来自行为策略 b 时它的期望回报。逐行动按 π/b 调整样本出现频率，可把行为分布下的平均换成目标分布下的平均。要求目标会选的行动在相应协变量层都有正概率。",
+    "example": "沿原课设定，X 各半，b(1∣X)=0.3+0.4X，平均结果为 1+X+2A。目标策略以 0.8 选 1，于是价值为 1+0.5+2×0.8=3.1。",
+    "question": "若 b(1∣X=0) 降至零，仍可从同一日志识别 3.1 吗？",
+    "answer": "不额外采用给定线性结果模型时无法识别。X=0 的目标人群仍有 80% 要采取行动 1，对应结果均值从未观测。",
+    "reading": {
+      "authors": "Masatoshi Uehara、Chengchun Shi、Nathan Kallus",
+      "year": "2022",
+      "title": "A Review of Off-Policy Evaluation in Reinforcement Learning",
+      "role": "方法综述",
+      "url": "https://arxiv.org/abs/2212.06355",
+      "focus": "读综述第 2 节的直接法、重要性加权及双稳健表示，先检查行动支持。"
+    }
+  },
+  "S062": {
+    "lecture": "离线学习在同一日志里选出候选策略，会优先选中那些被估计得过于乐观的行动。行为克隆给出可比基线；保守更新可限制新策略在稀少状态或行动上的偏离，再用独立资料评价。",
+    "example": "某状态的两个行动中，日志对 a 有 100 次、平均收益 1，对 b 有 1 次、收益 4。经验最优选 b，但数据几乎没有约束 b 的期望。",
+    "question": "如果原始日志对 b 再无其他观察，给所有记录复制十份能否增强 b 的改进证据？",
+    "answer": "不能。复制没有增加独立样本，到 b 的改进仍依赖一次观测；应按原采样单位评估不确定性。",
+    "reading": {
+      "authors": "Sergey Levine、Aviral Kumar、George Tucker、Justin Fu",
+      "year": "2020",
+      "title": "Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems",
+      "role": "方法综述",
+      "url": "https://arxiv.org/abs/2005.01643",
+      "focus": "读离线 RL 的分布偏移与保守估值段落，把行为支持和候选策略选择放在同一例中。"
+    }
+  },
+  "B012": {
+    "lecture": "规划给定模型后比较行动；离线评估固定策略后比较其预期回报；安全更新还需在估计不准处限制策略偏离。三种工作对同一状态行动所需的信息不同。",
+    "example": "在起点，保留行动在日志中稳定得到 1，尝试行动从未出现。给模拟器设尝试收益 2 可以算出模型内最优策略，日志本身仍没有提供该行动的真实收益。",
+    "question": "若新增少量随机尝试，能立即宣称部署新策略更安全吗？",
+    "answer": "有了支持，评价目标更有机会识别。样本仍少，需连同转移和收益误差计算基线改进下界，并核对安全目标。",
+    "reading": {
+      "title": "Safe Policy Improvement with Baseline Bootstrapping",
+      "authors": "Romain Laroche、Paul Trichelair、Rémi Tachet des Combes",
+      "year": "2019",
+      "url": "https://proceedings.mlr.press/v97/laroche19a.html",
+      "role": "安全策略方法原文",
+      "focus": "读 SPIBB 如何在数据稀少的位置回退到行为策略，以及改进结论依赖的假设。"
+    }
+  },
+  "S063": {
+    "lecture": "序列预测在每个位置只能使用当时可得的词元。循环网络按时步累积状态；自注意力在允许的前缀内按内容加权，位置编码提供顺序信息。训练中的下一个词必须从当前输入屏蔽。",
+    "example": "用“雨 后 天 晴”预测“天”时，输入只可见“雨 后”。若把“天”的嵌入也交给当前查询，注意力可直接复制目标。",
+    "question": "只在长度 8 的序列上训练，把掩码正确的模型用于长度 32，哪项仍需实验？",
+    "answer": "未来信息已被屏蔽，但未见位置和远距离依赖的误差没有被长度 8 的训练约束。应固定任务，分长度报告表现。",
+    "reading": {
+      "authors": "Aston Zhang、Zachary C. Lipton、Mu Li、Alexander J. Smola",
+      "year": "2023 年出版版",
+      "title": "Dive into Deep Learning",
+      "role": "作者教材",
+      "url": "https://d2l.ai/",
+      "focus": "读自注意力、位置编码和自回归译码部分，追踪同一预测位置的可见键值。"
+    }
+  },
+  "S064": {
+    "lecture": "同一分布可以由多种生成机制表示。VAE 训练一个潜变量生成模型及近似后验，可逆流通过换元公式计算似然，得分模型学习加噪分布的对数密度梯度。看相同样本图很难区分潜表示。",
+    "example": "若 z 是二维标准高斯、x=Wz，任意正交 Q 下 WQz 与 Wz 同分布。观察再多 x，也不能在这组等价参数中挑出真实的旋转方向。",
+    "question": "给 z 第一维的方向增加可观测锚点后，原来的所有旋转还等价吗？",
+    "answer": "只有同时保留锚点含义的变换还等价。具体能否固定另一维，要看锚点的数量、符号与观测误差。",
+    "reading": {
+      "authors": "Kevin P. Murphy",
+      "year": "2023",
+      "title": "Probabilistic Machine Learning: Advanced Topics",
+      "role": "作者教材",
+      "url": "https://probml.github.io/pml-book/book2.html",
+      "focus": "对照 VAE、normalizing flows 和 score-based models 的目标及采样过程。"
+    }
+  },
+  "S065": {
+    "lecture": "探针从内部表征读出某种属性，说明表征携带可预测信息。若要判断原模型是否用它做决定，还要干预相关表征并控制伴随改变。预测置信度则应在独立域上按组校准。",
+    "example": "训练数据里颜色和形状总一致，探针能完美读出颜色。构造颜色与形状相反的验证样本，主模型仍按形状分类，说明探针准确率不足以判断决策依据。",
+    "question": "如果模型连同集成都高置信地犯同一类错，增加集成成员会自动修正校准吗？",
+    "answer": "共享数据和训练目标可使成员保留同一种偏差。需要在目标域将置信度和实测正确率对照，再检验具体的失效原因。",
+    "reading": {
+      "authors": "Kevin P. Murphy",
+      "year": "2023",
+      "title": "Probabilistic Machine Learning: Advanced Topics",
+      "role": "作者教材",
+      "url": "https://probml.github.io/pml-book/book2.html",
+      "focus": "按 Bayesian neural networks、Beyond the iid assumption 与 Interpretability 的对应章节定位三类证据。"
+    }
+  },
+  "B013": {
+    "lecture": "图上输入的编号可以改变，研究对象通常没有改变。节点级输出应按相同方式重排，整图标量应保持不变。先检查输出的变换要求，再比较结构模型比矩阵或核基线多获得了什么。",
+    "example": "对邻接矩阵 A、特征 X 和置换矩阵 P，(PAPᵀ)(PX)=PAX。于是 AX 在节点重编号下等变，按行再求和则不变。",
+    "question": "若交换特征的行却保持邻接矩阵原样，能否据此判定模型破坏等变性？",
+    "answer": "这会把各节点的特征换给不同对象，改变了实际输入。合法的重编号测试必须同时变换 A 和 X。",
+    "reading": {
+      "title": "Group Equivariant Convolutional Networks",
+      "authors": "Taco S. Cohen、Max Welling",
+      "year": "2016",
+      "url": "https://proceedings.mlr.press/v48/cohenc16.html",
+      "role": "几何表示原文",
+      "focus": "读群作用与等变映射的定义，再把平移这一例替换为节点置换。"
+    }
+  },
+  "S066": {
+    "lecture": "估算训练成本时要区分参数、梯度、优化器状态、激活和通信。显存是否足够由峰值决定，吞吐则要测单位时间处理的有效词元，填充和数据等待也会花费时间。",
+    "example": "若某计算阶段同时驻留 100 万个 FP32 参数及同样大小的梯度，这两项共约 8 MB。Adam 两个 FP32 矩估计再加 8 MB，尚未计入激活。",
+    "question": "将序列长度翻倍而模型宽度不变，前述参数存储会翻倍吗？",
+    "answer": "不会。参数个数不变；激活和注意力的时间或存储开销可能明显增长，大小依赖所用实现与分块方式。",
+    "reading": {
+      "authors": "Stanford CS336 教学团队",
+      "year": "2026 春季",
+      "title": "Language Modeling from Scratch",
+      "role": "原课程",
+      "url": "https://cs336.stanford.edu/",
+      "focus": "读 resource accounting 与 attention、systems 部分，对照理论估算与单卡实测。"
+    }
+  },
+  "S067": {
+    "lecture": "检索工具返回文本，计算工具返回数值，回答需要保留两者的来源及参数。先把数据访问限制为只读，再检查缺资料或工具失败时系统给用户什么结果。",
+    "example": "问题要求算一份报告两期均值的差。若检索到 12 与 9，工具返回 3，应记录各数的页码、单位与计算顺序。",
+    "question": "第二个数的单位实际为千克，第一个是克，计算工具仍返回 3，该怎样评分？",
+    "answer": "算术程序执行成功，但任务答案错误。先将单位转换到同一尺度，另评证据定位、输入规范化和算术三个环节。",
+    "reading": {
+      "authors": "Hugging Face Agents Course 教学团队",
+      "year": "在线课程版",
+      "title": "Hugging Face Agents Course",
+      "role": "原课程",
+      "url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+      "focus": "读工具、agentic RAG 与可观测性章节，沿单次任务轨迹检查证据和工具记录。"
+    }
+  },
+  "S068": {
+    "lecture": "连接两张表前，先指定一行代表的实体与连接键的预期基数。多对多连接会把同一测量重复放进汇总，即使查询能完成也可能改变估计目标。",
+    "example": "日志有两行属于样本 A，注释表中 A 有两个版本。只用样本键连接会返回四行，按行均值会给 A 额外权重。",
+    "question": "如果确实需要保留两个版本，怎样让每次实验的结果可追溯？",
+    "answer": "给日志写入对应版本键，以样本和版本联合连接，再检查每个运行 ID 是否仅匹配预期的一行注释。",
+    "reading": {
+      "authors": "Hadley Wickham、Mine Çetinkaya-Rundel、Garrett Grolemund",
+      "year": "2023",
+      "title": "R for Data Science, 2nd edition",
+      "role": "作者教材",
+      "url": "https://r4ds.hadley.nz/",
+      "focus": "读 Joins 中连接键与多重匹配的例子，再用 Databases 的后端查询重做。"
+    }
+  },
+  "S069": {
+    "lecture": "分割保形预测先在独立的校准集上计算误差，再用有限样本修正的顺序统计量构造新样本区间。在校准点与新点可交换时，保证针对随机新个体的边际覆盖。",
+    "example": "校准集有 19 个绝对残差，目标覆盖 90%，取升序第 ⌈20×0.9⌉=18 个残差。若其值为 2，新点预测值 10 的区间就是 [8,12]。",
+    "question": "一个占 10% 的亚组只覆盖 50%，总体覆盖 90% 是否在算术上可能？",
+    "answer": "可能。其余 90% 的覆盖约 94.44% 时，总体恰为 90%。分组覆盖和区间宽度都需另行报告。",
+    "reading": {
+      "authors": "Anastasios N. Angelopoulos、Stephen Bates",
+      "year": "2021 年预印本",
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "role": "方法教程",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "focus": "读 split conformal 的分位数修正，比较 marginal 与 conditional coverage。"
+    }
+  },
+  "S070": {
+    "lecture": "重复看数据再决定何时停止，会改变固定时点误差率。置信序列把所有时点同时纳入同一覆盖事件；非负超鞅从 1 出发时，Ville 不等式可控制任一时刻越线的概率。",
+    "example": "设 Mₜ 是原假设下初值为 1 的非负超鞅，观察到 Mₜ≥20 时停止。越线概率至多为 1/20=0.05，即使停止点由数据决定。",
+    "question": "看完数据后从十个不同 λ 中挑出最大的 Mₜ，仍直接用阈值 20 吗？",
+    "answer": "单个固定 λ 的超鞅结论不能直接用于事后取最大。可预先混合、分配总错误预算，或使用已证有效的统一边界。",
+    "reading": {
+      "authors": "Steven R. Howard、Aaditya Ramdas、Jon McAuliffe、Jasjeet Sekhon",
+      "year": "2021",
+      "title": "Time-uniform, nonparametric, nonasymptotic confidence sequences",
+      "role": "理论原文",
+      "url": "https://arxiv.org/abs/1810.08240",
+      "focus": "读 confidence sequences、超鞅及 time-uniform boundary 的条件，区分固定参数和数据选择。"
+    }
+  },
+  "S071": {
+    "lecture": "差分隐私比较只相差一个人的两个数据集上，随机发布结果的分布。裁剪给出敏感度上界，噪声与预算再决定发布规则；多方只交换模型更新仍可能泄露单人信息。",
+    "example": "在固定大小 n=100、替换一人且数值在 [0,1] 时，均值敏感度为 0.01。若用 ε=0.5 的 Laplace 机制，噪声尺度为 0.02。",
+    "question": "同一批人上独立发布两次，且每次 ε=0.5，基本组合给何上界？",
+    "answer": "总隐私损失至多 ε=1。独立加噪不会自动把第二次发布的成本清零。",
+    "reading": {
+      "authors": "Cynthia Dwork、Aaron Roth",
+      "year": "2014",
+      "title": "The Algorithmic Foundations of Differential Privacy",
+      "role": "理论专著",
+      "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+      "focus": "读邻接关系、敏感度、Laplace 机制与顺序组合定理。"
+    }
+  },
+  "B014": {
+    "lecture": "可靠性声明先写清谁被保护、概率针对哪种重复抽样、在哪些环境有效。相同的模型可在总体有覆盖，同时在稀少组、迁移后的人群或连续监测时失去预期保证。",
+    "example": "固定模型在两组各 100 人中分别覆盖 99 与 81 人，总体覆盖恰为 90%。这组数本身已经揭示子群覆盖差异。",
+    "question": "若将第二组占比从一半改为九成，假定组内覆盖固定，新的总体覆盖是多少？",
+    "answer": "0.1×0.99+0.9×0.81=0.828。人群组成改变即可使总体指标变化，原校准样本的交换性需要重新核对。",
+    "reading": {
+      "authors": "Anastasios N. Angelopoulos、Stephen Bates",
+      "year": "2021 年预印本",
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "role": "方法教程",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "focus": "读关于覆盖目标和分布变化的讨论；课程对照另把隐私与停止规则列为独立声明。"
+    }
+  },
+  "S072": {
+    "lecture": "模拟推断用参数生成模拟观测，再反向判断哪些参数解释真实观测。即便推断器在模拟世界校准良好，只要模拟器遗漏了真实测量过程，它给出的不确定性也可能偏小。",
+    "example": "模拟器只返回 Y=θ²，候选 θ 为 −2 或 +2，实际看到 Y=4。两者的观测完全相同，等概率先验经更新仍各半。",
+    "question": "把模拟训练集从一千组增到一百万组，会让 θ 的符号变得可识别吗？",
+    "answer": "不会。精确模拟也保留符号对称性。可考虑加入另一项对符号敏感的测量，并单独检验模拟器的现实适用性。",
+    "reading": {
+      "authors": "Kyle Cranmer、Johann Brehmer、Gilles Louppe",
+      "year": "2020",
+      "title": "The frontier of simulation-based inference",
+      "role": "方法综述",
+      "url": "https://arxiv.org/abs/1911.01429",
+      "focus": "读 simulator、likelihood-free inference 与校准部分，先画出参数到观测的映射。"
+    }
+  },
+  "S073": {
+    "lecture": "世界模型先用真实轨迹学习潜状态演化及奖励，再在模型生成的轨迹上选择动作。策略优化会偏好估计过高的区域，因此一步重构误差低不能代替策略滚动评价。",
+    "example": "某动作只有罕见状态下才被考虑。模型将奖励预测为 10，日志中常用动作预测为 1；规划器会频繁访问原先罕见的状态与动作组合。",
+    "question": "保持训练得到的模型不变，只扩大规划视野，策略价值一定提高吗？",
+    "answer": "未必。更长视野会累积转移误差，也给优化器更多机会选择高估的轨迹。应在独立环境比较真实回报和多步预测。",
+    "reading": {
+      "authors": "Danijar Hafner、Jurgis Pasukonis、Jimmy Ba、Timothy Lillicrap",
+      "year": "2023 年预印本，2024 年修订",
+      "title": "Mastering Diverse Domains through World Models",
+      "role": "研究原文",
+      "url": "https://arxiv.org/abs/2301.04104",
+      "focus": "读 DreamerV3 的世界模型和 imagination 部分，追踪训练数据与想象数据分别用在哪里。"
+    }
+  },
+  "B015": {
+    "lecture": "正向模拟器从机制和初态推到观测，代理模型近似其计算，生成器可以仅拟合已有样本分布。把它们置于同一新输入下比较，才能看出哪一种结构对外推提供了信息。",
+    "example": "在输入 u=0 处，两个模型 y=1+u 与 y=1−u 完全一致。在 u=1 处却分别预测 2 和 0。只比较训练域的生成分布无法选出其一。",
+    "question": "若最终只需在 u=0 做固定决策，还必须识别两个模型的全部差异吗？",
+    "answer": "未必。该任务涉及的值或预测可以在等价模型间相同。若要比较 u=1，需补数据或说明外推约束。",
+    "reading": {
+      "title": "The Value Equivalence Principle for Model-Based Reinforcement Learning",
+      "authors": "Christopher Grimm、André Barreto、Satinder Singh、David Silver",
+      "year": "2020",
+      "url": "https://arxiv.org/abs/2011.03506",
+      "role": "理论原文",
+      "focus": "读 value equivalence 中相对策略类和值函数类的等价定义，思考任务所需的模型精度。"
+    }
+  },
+  "S074": {
+    "lecture": "综合实验从可检验的目标开始。部分观测系统中的行动依赖历史；先把当时可用信息和行为策略写清，再搭状态估计、策略与独立评价，才能定位哪一环节改进了结果。",
+    "example": "仿真器记录隐状态 S，但真实策略只看到噪声读数 Y。把 S 放进评估器做仿真真值可以，把 S 喂给待部署策略会改变任务。",
+    "question": "测试时删去隐状态后性能骤降，这一结果支持哪项修改？",
+    "answer": "将决策输入限定为观察历史，比较直接用 Y 与过滤后状态信念的策略，并用同一独立仿真条件评价。",
+    "reading": {
+      "authors": "Masatoshi Uehara、Chengchun Shi、Nathan Kallus",
+      "year": "2022",
+      "title": "A Review of Off-Policy Evaluation in Reinforcement Learning",
+      "role": "方法综述",
+      "url": "https://arxiv.org/abs/2212.06355",
+      "focus": "读 OPE 综述关于历史、状态及部分可观测性的区别，用于复核综合实验中的信息集。"
+    }
+  },
+  "B018": {
+    "lecture": "答辩时要让读者分清观察到的事实、模型依赖的推断和仍待检验的主张。最小的独立证据往往来自改一个有判别力的条件，而非再报一个同分布平均分。",
+    "example": "若自称能预测未来批次，随机划分的 200 条样本来自同一批。它们至多检验该批内插。将整批采样日期留出，更贴近未来批次目标。",
+    "question": "更换划分后性能下降，但简单基线下降更少，该如何陈述？",
+    "answer": "报告两种划分和基线差异，将优势限定在原评价条件；再检验批次特征是否成了捷径，保留这个负结果。",
+    "reading": {
+      "title": "Leakage and the reproducibility crisis in machine-learning-based science",
+      "authors": "Sayash Kapoor、Arvind Narayanan",
+      "year": "2023",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/",
+      "role": "跨领域评价研究",
+      "focus": "读论文中数据来源与评价目标错配的实例，照此审查研究说明中的泛化范围。"
+    }
+  },
+  "S075": {
+    "lecture": "把连续方程离散后，网格越细未必越准确。对一维热方程的显式前向时间、中心空间差分，扩散系数乘时间步长除以空间步长平方决定一次更新是否放大最高频误差。",
+    "example": "扩散系数为 1，Δx=0.1，Δt=0.004，比例为 0.4。内点新值由左、中、右三个旧值按 0.4、0.2、0.4 加权，新值落在三个旧邻值的最小值与最大值之间。",
+    "question": "空间步长减半而保持时间步长，比例如何变化？",
+    "answer": "比例乘四变为 1.6，违反这个格式的稳定范围。若要保持原比例，时间步长也需缩为原来的四分之一。",
+    "reading": {
+      "authors": "Tobin A. Driscoll、Richard J. Braun",
+      "year": "在线 Python 版",
+      "title": "Fundamentals of Numerical Computation",
+      "role": "作者教材",
+      "url": "https://fncbook.com/python/",
+      "focus": "读 Diffusion 中的方法线、时间推进与稳定性，再对照输运方程的步长条件。"
+    }
+  },
+  "S076": {
+    "lecture": "折点和跳跃可以用积分检验。分布导数把导数转移到光滑紧支撑测试函数上，因此只要原函数局部可积，就能谈它的导数，即使导数没有普通函数形式。",
+    "example": "令 H(x)=1{x≥0}。对测试函数 φ，−∫Hφ′=−∫₀^∞φ′=φ(0)，所以 H 的分布导数为原点的单位点质量。",
+    "question": "把 H 改成 ∣x∣ 后，一阶与二阶导数各是什么？",
+    "answer": "一阶是符号函数，分部积分的零点边界项相消。符号函数从 −1 跳到 1，二阶分布导数是 2δ₀。",
+    "reading": {
+      "authors": "Gerald B. Folland",
+      "year": "1999",
+      "title": "Real Analysis: Modern Techniques and Their Applications",
+      "role": "经典教材",
+      "url": "https://www.wiley.com/en-us/Real+Analysis%3A+Modern+Techniques+and+Their+Applications%2C+2nd+Edition-p-9780471317166",
+      "focus": "读测试函数与分布导数的定义，将点质量作用于测试函数的结果写出。"
+    }
+  },
+  "S077": {
+    "lecture": "对 −u″=f 两边乘测试函数并分部积分，可将二阶导数改写为一阶导数的内积。Dirichlet 边界下，在 H₀¹ 上核对双线性型的连续性和强制性，才可援引 Lax–Milgram。",
+    "example": "在 (0,1) 上令 f=1、两端 u=0，u=x(1−x)/2。对任意零边界测试 v，∫u′v′=∫v，光滑解也满足弱方程。",
+    "question": "把两端改为零 Neumann 边界、仍取 f=1，能照搬唯一解结论吗？",
+    "answer": "不能。积分方程要求 ∫f=0，这里不成立。即使满足相容条件，也要处理可以任意加常数的零空间。",
+    "reading": {
+      "authors": "Lawrence C. Evans",
+      "year": "2010",
+      "title": "Partial Differential Equations, 2nd edition",
+      "role": "经典教材",
+      "url": "https://bookstore.ams.org/gsm-19-r/",
+      "focus": "读 Sobolev 空间与椭圆方程弱解章节，检查边界条件怎样改变函数空间与强制性。"
+    }
+  },
+  "S078": {
+    "lecture": "对切换系统，分别考察每个子系统的平衡点还不够。若能找到一个正定函数，使任何允许模式的轨迹上它都下降，就能控制任意切换；若模型还含跳变，还要检查跳变瞬间。",
+    "example": "标量模式 x′=−x 和 x′=−2x 共用 V=x²。在两种模式下 V′ 分别为 −2x²、−4x²，只要状态连续，切换时 V 也连续。",
+    "question": "若每次切换额外令 x 翻倍，还能用同一理由保证衰减吗？",
+    "answer": "每次跳变令 V 乘四。必须限制切换频率、要求足够停留时间，或用新的混合系统证书约束跳变。",
+    "reading": {
+      "authors": "Russ Tedrake",
+      "year": "在线课程版",
+      "title": "Underactuated Robotics",
+      "role": "作者讲义",
+      "url": "https://underactuated.mit.edu/",
+      "focus": "读 Lyapunov 与混合动力学的章节，分别检查连续演化和离散跳变。"
+    }
+  },
+  "S079": {
+    "lecture": "观测到来时，预测分布与观测噪声共同决定修正幅度。集合方法用有限条成员轨迹近似协方差；集合过小会使某些方向的方差看起来严格为零。",
+    "example": "标量先验均值 0、方差 4，观测 y=3、噪声方差 1。线性高斯更新增益为 4/5，均值变为 2.4，后验方差为 0.8。",
+    "question": "若所有集合成员恰好相等，按经验方差计算的滤波更新会怎样？",
+    "answer": "样本方差为零，增益也为零，观测不会改变集合均值。应比较这个数值退化与真实状态已经确定两种解释。",
+    "reading": {
+      "authors": "Kody Law、Andrew Stuart、Konstantinos Zygalakis",
+      "year": "2015",
+      "title": "Data Assimilation: A Mathematical Introduction",
+      "role": "方法专著",
+      "url": "https://link.springer.com/book/10.1007/978-3-319-20325-6",
+      "focus": "读 filtering、smoothing 和 ensemble approximations，检查使用了哪些时刻的观察。"
+    }
+  },
+  "S080": {
+    "lecture": "数值算法只能在有限位置评价未知函数。概率求积先对函数加先验，再用函数值更新积分的分布；可信区间描述的是给定先验及有限计算信息后的积分不确定性。",
+    "example": "只知道 f(0)=f(1)=0。f(x)=0 与 f(x)=x(1−x) 都符合，积分却分别是 0 和 1/6。仅凭两个端点无法确定积分。",
+    "question": "若先验把所有函数限制为线性，两个无误差端点会得到什么？",
+    "answer": "唯一可行函数是零，积分后验会退化在零。若真实函数有曲率，这份确定性反映了先验限制。",
+    "reading": {
+      "authors": "Philipp Hennig、Michael A. Osborne、Hans P. Kersting",
+      "year": "2022",
+      "title": "Probabilistic Numerics: Computation as Machine Learning",
+      "role": "方法专著",
+      "url": "https://www.cambridge.org/core/books/probabilistic-numerics/0EBFF0B15E2481099F6EED1F62EE1ABE",
+      "focus": "读数值积分的观测算子与后验协方差，再区分离散计算和实际测量噪声。"
+    }
+  },
+  "S081": {
+    "lecture": "把时间区间分成可并行处理的子块，每块仍需与相邻块的初值保持一致。迭代或并行平滑可以缩短依赖链，代价是重复工作、同步以及有限迭代造成的误差。",
+    "example": "用四个处理单元处理四段，假设每段局部计算耗时 1、并行同步一轮耗时 0.2，不计其他开销。三轮更新用时 3.6，局部工作总量却是 12。",
+    "question": "若需五轮才能达到串行法相同精度，按同一模型还能比串行四段更快吗？",
+    "answer": "五轮耗时 6，超过串行的 4。应在相同精度下比较壁钟、总工作量与可用并行度。",
+    "reading": {
+      "authors": "Nathanael Bosch 等",
+      "year": "2024",
+      "title": "Parallel-in-Time Probabilistic Numerical ODE Solvers",
+      "role": "研究原文",
+      "url": "https://jmlr.org/papers/v25/23-1261.html",
+      "focus": "读论文的 parallel-in-time 构造和算例，指出哪些步骤能并行，哪些仍有依赖。"
+    }
+  },
+  "S082": {
+    "lecture": "随机 SVD 用少量随机试探向量找出矩阵作用最强的子空间，再把原矩阵投影进去做小分解。误差包含遗漏奇异方向及随机子空间未对齐两部分。",
+    "example": "A=diag(10,1)，只用 Ω=(0,1)ᵀ，得到 AΩ=(0,1)ᵀ。这个极端试探只找到了弱方向，投影近似的谱范数误差为 10。",
+    "question": "把试探向量改为 (1,1)ᵀ，做一次 AAᵀ 乘法后，强弱分量之比怎样变化？",
+    "answer": "AΩ 的比为 10。左乘 AAᵀ=diag(100,1) 后变为 1000，最后需正交化；这种增强也增加矩阵乘和数值成本。",
+    "reading": {
+      "authors": "Per-Gunnar Martinsson、Joel A. Tropp",
+      "year": "2020",
+      "title": "Randomized Numerical Linear Algebra: Foundations and Algorithms",
+      "role": "方法综述",
+      "url": "https://arxiv.org/abs/2002.01387",
+      "focus": "读 randomized range finding 与 subspace iteration，并比较随机失败概率和确定性残差。"
+    }
+  },
+  "S083": {
+    "lecture": "特征值描述长期指数因子，非正规矩阵的特征方向却可使短期范数大幅增长。在有限时间决策中，还要检查矩阵幂或指数的算子范数。",
+    "example": "A 的两行为 (0.5,10) 与 (0,0.5)。两个特征值都是 0.5，但 A(0,1)ᵀ=(10,0.5)ᵀ，单位初态一步增长到超过 10。",
+    "question": "将非对角元素改为 0，会改变谱半径和一步的最大增益吗？",
+    "answer": "谱半径仍为 0.5，矩阵变为 0.5I，一步最大增益降至 0.5。差异来自非对角耦合。",
+    "reading": {
+      "authors": "Roger A. Horn、Charles R. Johnson",
+      "year": "2013",
+      "title": "Matrix Analysis, 2nd edition",
+      "role": "经典教材",
+      "url": "https://www.cambridge.org/highereducation/books/matrix-analysis/FDA3627DC2B9F5C3DF2FD8C3CC136B48",
+      "focus": "读 Jordan 规范形、矩阵幂和非正规矩阵部分，将谱半径与有限次幂分开。"
+    }
+  },
+  "S084": {
+    "lecture": "三阶张量 CP 分解把每一项写成三个向量的外积，Tucker 分解还允许核心张量混合各模态坐标。每种分解都有自己的秩概念与不唯一性。",
+    "example": "一项 a⊗b⊗c 可以等价写成 (2a)⊗(b/2)⊗c。前后张量的每个元素都相同，即使三个因子的数值已改变。",
+    "question": "若给每列单位范数并把尺度收进一个权重，是否已保证 CP 分解唯一？",
+    "answer": "尚有项的置换与符号歧义；因子相关或模型退化还可能产生其他不唯一性。要检查具体可辨识条件。",
+    "reading": {
+      "authors": "Tamara G. Kolda、Brett W. Bader",
+      "year": "2009",
+      "title": "Tensor Decompositions and Applications",
+      "role": "方法综述",
+      "url": "https://www.kolda.net/publication/koba09/",
+      "focus": "读 CP 与 Tucker 两节，区分因子自身、核心张量和重构误差。"
+    }
+  },
+  "S085": {
+    "lecture": "等变性的内容由群作用决定。位置改变后，输出向量应按相同几何规则改变；若输出是整幅图的标量类别，通常要求不变。数据增强鼓励这些性质，架构约束则可直接施加。",
+    "example": "平面旋转 R 下，向量二倍映射 F(x)=2x 满足 F(Rx)=R F(x)。长度映射 g(x)=∥x∥ 则满足 g(Rx)=g(x)。",
+    "question": "若输出的是物体的朝向向量，却强迫旋转前后输出相同，会丢掉什么？",
+    "answer": "会消掉任务所需的方向变化。输出应随物体旋转，再以向量角误差检验模型。",
+    "reading": {
+      "authors": "Michael M. Bronstein 等",
+      "year": "2021",
+      "title": "Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges",
+      "role": "方法专著",
+      "url": "https://arxiv.org/abs/2104.13478",
+      "focus": "读 symmetry、invariance 和 equivariance 部分，先定义输入与输出上的作用。"
+    }
+  },
+  "S086": {
+    "lecture": "在单位球面优化时，欧氏梯度可能指向球面外。把它投到切平面得到黎曼梯度，沿该方向前进一步，再用回缩返回可行集。",
+    "example": "目标 f(x)=x₁，起点 x=(0,1)。欧氏梯度 (1,0) 已与 x 垂直，也是切向梯度。用步长 η 下降并归一化，可得 (−η,1)/√(1+η²)。",
+    "question": "若从 x=(1,0) 出发，切向梯度为零能证明达到最小值吗？",
+    "answer": "不能。该点是最大值，同样满足一阶驻点条件。沿球面的二阶变化或与 (−1,0) 的比较能区分。",
+    "reading": {
+      "authors": "Nicolas Boumal",
+      "year": "2023",
+      "title": "An Introduction to Optimization on Smooth Manifolds",
+      "role": "作者教材",
+      "url": "https://www.nicolasboumal.net/book/",
+      "focus": "读 tangent spaces、Riemannian gradients 与 retractions 的球面例子。"
+    }
+  },
+  "S087": {
+    "lecture": "离散运输计划是非负矩阵，行和与列和固定为两端边缘分布。代价矩阵决定偏好哪种配对；熵正则有利于计算并使质量分散，但也改变被优化的目标。",
+    "example": "两端各在 0、1 放一半质量，以平方距离计费。对角耦合成本为 0，独立耦合给四格各 1/4，成本为 1/2。",
+    "question": "从这两组边缘观测能断定同一个体会沿最小成本路径转移吗？",
+    "answer": "不能。最优运输给出指定代价下的选择；恢复真实个体配对还需纵向匹配观测或可辩护的过程假设。",
+    "reading": {
+      "authors": "Gabriel Peyré、Marco Cuturi",
+      "year": "2019",
+      "title": "Computational Optimal Transport",
+      "role": "方法专著",
+      "url": "https://optimaltransport.github.io/book/",
+      "focus": "读离散耦合和 Sinkhorn 部分，逐项对照边缘约束、代价和正则权重。"
+    }
+  },
+  "S088": {
+    "lecture": "因子实验让两个因素的每种组合都受到观察。用差中之差可直接估计交互，随机化和区组则决定这个比较对背景差异的抵抗能力。",
+    "example": "四格均值依次为 y₀₀=1、y₁₀=3、y₀₁=4、y₁₁=8。A 在 B=0 时效应 2，在 B=1 时效应 4，加性尺度上的交互为 2。",
+    "question": "若高水平组合总在下周测，其他组合总在本周测，交互还能单独解释吗？",
+    "answer": "若周次影响结果，高水平组合效应混入周次差异。应在同周内覆盖各组合，或跨周随机分配并建模区组效应。",
+    "reading": {
+      "authors": "NIST、SEMATECH",
+      "year": "在线手册",
+      "title": "e-Handbook of Statistical Methods",
+      "role": "官方方法手册",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "focus": "读实验设计部分的随机区组与二水平因子设计，核对可估计的主效应和交互。"
+    }
+  },
+  "S089": {
+    "lecture": "罕见事件概率可以在更容易发生该事件的提议分布下估计，再按密度比校正。收益由估计量的方差与计算成本决定；只看的确出现了更多事件会高估成效。",
+    "example": "目标事件概率 0.01，提议把其概率提为 0.2。在这个二分类教学例中，每次命中给权重 0.05，未中记零，期望为 0.2×0.05=0.01。",
+    "question": "若提议使某个目标概率为正的事件子区域永不出现，会怎样？",
+    "answer": "这些贡献缺失；即使其余权重计算正确，估计仍偏。先确保对目标积分有贡献的位置都被覆盖。",
+    "reading": {
+      "authors": "Art B. Owen",
+      "year": "2013 年起作者稿",
+      "title": "Monte Carlo Theory, Methods and Examples",
+      "role": "作者教材",
+      "url": "https://artowen.su.domains/mc/",
+      "focus": "读重要性采样的支持条件和方差公式，再比较每单位计算量的精度。"
+    }
+  },
+  "S090": {
+    "lecture": "对偏离均值的和做指数变换后，可以用 Markov 不等式得到 Chernoff 界，再对变换强度优化。处理复合 Poisson 等跳过程，还要把事件数量与每次跳跃大小分别建模。",
+    "example": "若 N∼Poisson(2)，每次固定跳 3，总量 S=3N。E[S]=6，Var(S)=9×2=18；把平均跳跃当作连续流会漏掉这份波动。",
+    "question": "若每次独立以相同概率跳 +3 或 −3，总量的均值和方差怎样变？",
+    "answer": "均值为零。复合 Poisson 的方差是 2E[J²]=18，仍有净波动；跳跃抵消不等于轨迹平稳不动。",
+    "reading": {
+      "authors": "Rick Durrett",
+      "year": "2019",
+      "title": "Probability: Theory and Examples, 5th edition",
+      "role": "概率论教材",
+      "url": "https://sites.math.duke.edu/~rtd/PTE/pte.html",
+      "focus": "读更新、大偏差和 Poisson 过程相关章节，分别定位尾界与独立跳跃的前提。"
+    }
+  },
+  "S091": {
+    "lecture": "Hawkes 模型的条件强度会在观察到事件后上跳，随后衰减。若核为 α exp(−βt)，核积分 α/β 是平均直接后代数；线性平稳簇模型需要它小于 1。",
+    "example": "基线强度 1，α=0.5、β=1 时核积分为 0.5，平稳平均强度为 1/(1−0.5)=2。强度是单位时间事件率。",
+    "question": "若观察中有共同的外部刺激未记录，拟合出正 α 可以证明事件彼此触发吗？",
+    "answer": "不能。外部驱动也能制造成簇时间。可加入相关外生协变量，比较模型残差，再设计区分共同原因与直接传播的观测。",
+    "reading": {
+      "authors": "Patrick J. Laub、Thomas Taimre、Philip K. Pollett",
+      "year": "2015",
+      "title": "Hawkes Processes",
+      "role": "方法教程",
+      "url": "https://arxiv.org/abs/1507.02822",
+      "focus": "读 branching ratio、平稳性及补偿子诊断，对照自激解释的前提。"
+    }
+  },
+  "S092": {
+    "lecture": "单服务台 M/M/1 把 Poisson 到达与指数服务组合为生灭链。只有到达率小于服务率，长期稳态分布才可归一化；Little 关系连接一致口径的平均人数和平均逗留时间。",
+    "example": "到达率 2 人/分钟、服务率 3 人/分钟。利用率 2/3，系统平均人数 2，对应含服务的平均逗留 1 分钟。",
+    "question": "服务率降至 2 时，原稳态均值能否继续使用？",
+    "answer": "此时利用率为 1，原公式没有有限稳态均值。有限时间仿真仍可能返回数字，但其含义依赖观察窗与初始状态。",
+    "reading": {
+      "authors": "Robert G. Gallager",
+      "year": "2011 春季",
+      "title": "Discrete Stochastic Processes, MIT 6.262",
+      "role": "原课程",
+      "url": "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/",
+      "focus": "读生灭链与更新过程的平稳条件，以相同队列边界核对 Little 关系。"
+    }
+  },
+  "B016": {
+    "lecture": "排队规则要同时面对拥塞与服务质量。平均等待很小仍可能掩盖少数人长时间排队；比较动态分配规则时，应在同一批独立到达流上配对评价，并预先指定尾部指标。",
+    "example": "两条规则的五个等待记录分别是 (2,2,2,2,2) 与 (0,0,0,0,10)，平均都为 2，最慢一人的等待却相差五倍。",
+    "question": "只重复播放这五名顾客的同一到达记录 100 遍，能得到 100 次独立比较吗？",
+    "answer": "不能。回放可定位规则造成的差异，估计运营环境中的变异还需要新的到达流、独立仿真或适合依赖数据的抽样设计。",
+    "reading": {
+      "authors": "Robert G. Gallager",
+      "year": "2011 春季",
+      "title": "Discrete Stochastic Processes, MIT 6.262",
+      "role": "原课程",
+      "url": "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/",
+      "focus": "读队列状态与到达/服务假设。此处尾部比较为基于该模型的课程练习。"
+    }
+  },
+  "S093": {
+    "lecture": "稀疏纵向资料中，不同人贡献的测量时刻不同。先估计群体均值和协方差函数，再借它们预测每人的主成分得分。评估新个体时必须以人为划分单位。",
+    "example": "若轨迹近似 Xᵢ(t)=aᵢ+bᵢt，一个病人只在 t=1 测得 3，则 aᵢ+bᵢ=3，单凭此点无法同时确定截距与斜率。",
+    "question": "追加同一人在 t=1 的重复测量，与在 t=2 测量相比，哪种更能分离这两个参数？",
+    "answer": "不同时间给出第二条线性约束；同一时刻重复主要减少测量噪声。两种测量设计补的是不同信息。",
+    "reading": {
+      "authors": "Jane-Ling Wang、Jeng-Min Chiou、Hans-Georg Müller",
+      "year": "2016",
+      "title": "Functional Data Analysis",
+      "role": "学科综述",
+      "url": "https://doi.org/10.1146/annurev-statistics-041715-033624",
+      "focus": "读 sparse longitudinal data 与 FPCA 部分，区分群体协方差和个体轨迹。"
+    }
+  },
+  "S094": {
+    "lecture": "边缘分布给出每个变量自己的极端概率，copula 决定它们是否同时极端。上尾依赖看的是条件超阈概率在阈值逼近 1 时的极限。",
+    "example": "U、V 均为 [0,1] 均匀。若独立，P(V>0.99∣U>0.99)=0.01；若 V=U，该条件概率为 1。两种情形的边缘量化完全一样。",
+    "question": "若把两个变量都通过同一个严格递增函数变换，copula 会改变吗？",
+    "answer": "连续边缘下不会。分位数次序保持不变，换到各自分位尺度后联合依赖相同，但原量纲的线性相关可能改变。",
+    "reading": {
+      "authors": "Roger B. Nelsen",
+      "year": "2006",
+      "title": "An Introduction to Copulas, 2nd edition",
+      "role": "经典教材",
+      "url": "https://link.springer.com/book/10.1007/0-387-28678-0",
+      "focus": "读 copula 与 Sklar 定理、尾部依赖系数，区分秩尺度与原量纲。"
+    }
+  },
+  "S095": {
+    "lecture": "图上的消息传递通过边来整合局部因子。树结构允许从叶到根精确求和；在高斯过程里，用协方差指定联合分布后也可从已观测量条件化得到未观测量的预测。",
+    "example": "设二者联合高斯，各自为标准正态，协方差为 0.8。观测第一个变量为 1 后，第二个的条件均值 0.8，条件方差 1−0.8²=0.36。核函数决定这种借力强度。",
+    "question": "若将核函数改为让两点协方差为零，得到怎样的预测？",
+    "answer": "联合高斯前提下条件均值回到 0、条件方差回到 1。这个改变来自先验结构，并不能单凭两点数据断言变量没有因果关系。",
+    "reading": {
+      "authors": "Kevin P. Murphy",
+      "year": "2023",
+      "title": "Probabilistic Machine Learning: Advanced Topics",
+      "role": "作者教材",
+      "url": "https://probml.github.io/pml-book/book2.html",
+      "focus": "读 message passing 与 Gaussian processes 章节，对比图分解和协方差结构。"
+    }
+  },
+  "S096": {
+    "lecture": "一个线性时不变滤波器可用冲激响应与卷积描述，也可在频域把各频率乘以传递因子。离散采样先决定哪些频率根本不能区分，之后的滤波无法恢复已经混叠的分量。",
+    "example": "以 10 Hz 采样，cos(2π·8t) 在 t=n/10 处等于 cos(2π·2t)。8 Hz 和 2 Hz 的连续信号得到相同离散记录。",
+    "question": "只把记录时长翻倍而保持 10 Hz 采样，能分开这对信号吗？",
+    "answer": "不能。所有网格点的取值仍完全相同。提高采样率并配合抗混叠滤波，才能改变这对连续候选的可辨性。",
+    "reading": {
+      "authors": "MIT 6.003 教学团队",
+      "year": "2011 秋季",
+      "title": "Signals and Systems",
+      "role": "原课程",
+      "url": "https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/",
+      "focus": "读 sampling、aliasing 与 LTI convolution 部分，对照连续频率与离散频率。"
+    }
+  },
+  "S097": {
+    "lecture": "解析函数在区域内具有复导数。若曲线包围孤立奇点，围道积分由内部留数控制；是否跨过奇点比曲线的具体形状更关键。",
+    "example": "沿逆时针单位圆积分 1/z，令 z=eⁱᵗ，则 dz=i eⁱᵗdt，积分等于 2πi。原点留数为 1。",
+    "question": "保持方向，把曲线改成以 2 为圆心、半径 1/2 的圆，结果怎样？",
+    "answer": "积分变为 0。1/z 在新圆及其内部解析，奇点不再位于内域，适用 Cauchy 积分定理。",
+    "reading": {
+      "authors": "MIT 18.04 教学团队",
+      "year": "2018 春季",
+      "title": "Complex Variables with Applications",
+      "role": "原课程",
+      "url": "https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/",
+      "focus": "读 contour integrals 和 residues，在每个例子旁标出解析区域与曲线方向。"
+    }
+  },
+  "S098": {
+    "lecture": "群作用把一个对象变成一组等价表示；同态的核则刻画哪些元素在映射后不可区分。用一个例子检验同态保运算，比只记住“商去对称性”更可靠。",
+    "example": "映射 φ:ℤ→ℤ/3ℤ 把整数送到模 3 余数。φ(a+b)=φ(a)+φ(b)，其核为 3ℤ；2 与 5 相差 3，属于同一陪集。",
+    "question": "若改用 f(n)=n² mod 3，它仍是整数加法群的同态吗？",
+    "answer": "不是。取 a=b=1，f(2)=1，而 f(1)+f(1)=2 mod 3。商结构需要保运算这一条件。",
+    "reading": {
+      "authors": "Thomas W. Judson",
+      "year": "在线作者版",
+      "title": "Abstract Algebra: Theory and Applications",
+      "role": "作者教材",
+      "url": "https://judsonbooks.org/abstract-algebra-theory-and-applications/",
+      "focus": "读群同态、核与陪集章节，再将等价类概念移到模型的参数对称性。"
+    }
+  },
+  "S099": {
+    "lecture": "持续同调随着连接阈值变化跟踪拓扑特征的出生和消亡。固定单一阈值容易把短暂噪声环与稳定结构混在一起，条形码或持久图保留尺度变化信息。",
+    "example": "取单位正方形四个角作点云，用距离不超过 r 连边构造 Vietoris–Rips 复形。r=1 时只有四边形成一环；r=√2 时对角线及相应单纯形出现，环被填满。",
+    "question": "若只保留图的边而永远不添二维单纯形，加对角线后原结论是否成立？",
+    "answer": "不成立。图中的新边不会填充二维面。计算的复形不同，环的死亡时刻和计数都会不同。",
+    "reading": {
+      "authors": "Nina Otter 等",
+      "year": "2017",
+      "title": "A roadmap for the computation of persistent homology",
+      "role": "方法综述",
+      "url": "https://arxiv.org/abs/1506.08903",
+      "focus": "读 Vietoris–Rips filtration 与同调计算部分，区别图和由团生成的复形。"
+    }
+  },
+  "S100": {
+    "lecture": "普通梯度的单位取决于参数坐标。Fisher 度量描述分布在小参数变化下的局部差异，以其逆调节梯度能在一阶近似下协调不同坐标中的更新。",
+    "example": "Bernoulli(p) 的单次 Fisher 信息为 1/[p(1−p)]。在 p=0.5 时，参数改动 δ 的局部 KL 约为 2δ²。",
+    "question": "当 p=0.1 且取同样小的 δ，预测的分布改变量更大还是更小？",
+    "answer": "更大。局部 KL 约为 δ²/0.18，系数约 5.56。展开要求 δ 足够小且概率留在 (0,1) 内。",
+    "reading": {
+      "authors": "Frank Nielsen",
+      "year": "2020",
+      "title": "An Elementary Introduction to Information Geometry",
+      "role": "方法教程",
+      "url": "https://arxiv.org/abs/1808.08271",
+      "focus": "读 Fisher metric 与局部散度展开，检查自然梯度的坐标解释。"
+    }
+  },
+  "S101": {
+    "lecture": "半参数估计把低维目标与复杂干扰函数分开。写渐近线性展开时，需要同时控制样本平均的随机误差、代入的干扰估计和高阶余项；交叉拟合能减轻经验过程条件，不能凭空提供收敛速率。",
+    "example": "双稳健均值估计的一个余项在正值性等条件下可由两项 L² 误差之积控制。两者若均为 Oₚ(n⁻⁰·³)，乘积为 Oₚ(n⁻⁰·⁶)，小于 n⁻¹ᐟ² 的一阶尺度。",
+    "question": "若两者只能保证 Oₚ(n⁻¹ᐟ⁴)，能否仅据此丢掉余项？",
+    "answer": "不能。乘积仅为 Oₚ(n⁻¹ᐟ²)，未得到 oₚ(n⁻¹ᐟ²)。还需更强速率、额外抵消或显式处理余项。",
+    "reading": {
+      "title": "Double/debiased machine learning for treatment and structural parameters",
+      "authors": "Victor Chernozhukov 等",
+      "year": "2018",
+      "url": "https://doi.org/10.1111/ectj.12097",
+      "role": "统计方法原文",
+      "focus": "读 Neyman 正交性与 cross-fitting，比较线性化主项、干扰函数误差乘积以及样本分割的作用。"
+    }
+  },
+  "S102": {
+    "lecture": "PAC-Bayes 界比较从数据选择的假设分布 Q 与预先给定的参考分布 P。泛化代价与 KL(Q∥P) 有关，结论的置信水平针对重复抽取训练数据。",
+    "example": "四个假设的先验等概率，训练后只选其中一个，则 KL(Q∥P)=log 4。若 Q 仍均匀，KL 为零，但经验风险可能更高。",
+    "question": "看到训练结果后把先验也改为选中的点，再以 KL=0 套原界，哪一步失效？",
+    "answer": "普通界要求参考先验不依赖用于该界的数据。可预先分割数据设置先验，或使用明确处理数据依赖先验的界。",
+    "reading": {
+      "authors": "Pierre Alquier",
+      "year": "2021 年预印本，2024 年出版",
+      "title": "User-friendly introduction to PAC-Bayes bounds",
+      "role": "方法教程",
+      "url": "https://arxiv.org/abs/2110.11216",
+      "focus": "读基本 PAC-Bayes 不等式中对 prior 的独立性及对 posterior 的同时性。"
+    }
+  },
+  "S103": {
+    "lecture": "两段式最小描述长度把传输模型与在模型下编码数据的成本相加。复杂模型只有在压缩数据所省的比特超过它额外的模型代价时才有优势。",
+    "example": "模型 A 的描述 5 比特、数据 99 比特，总长 104。模型 B 用 15 比特描述、数据缩到 86 比特，总长 101，按同一编码规则选 B。",
+    "question": "若传输 B 的参数精度还需 6 比特而原先遗漏，选择会怎样？",
+    "answer": "B 的总长变为 107，比 A 的 104 长。比较前必须固定可解码的完整编码协议及精度成本。",
+    "reading": {
+      "authors": "Peter D. Grünwald",
+      "year": "2004",
+      "title": "A tutorial introduction to the minimum description length principle",
+      "role": "方法教程",
+      "url": "https://arxiv.org/abs/math/0406077",
+      "focus": "读两段式编码和 universal coding，分别识别模型、参数及数据的编码成本。"
+    }
+  },
+  "S104": {
+    "lecture": "并发任务的每一步单独正确，交错执行仍可能把共享结果写错。应先找出需要作为整体完成的读改写，再安排互斥、事务或独立任务分片；断点恢复还需防止同一工作被重复计入。",
+    "example": "计数器初值为 0，两个工作进程都读取 0，再各自写入 1。程序都正常返回，最后只记录到一次完成。",
+    "question": "若只给最终写入加锁，读取和加一仍在锁外，结果一定变成 2 吗？",
+    "answer": "不一定。两个进程仍可基于同一个旧值写入。应锁住整个读改写，或使用具备相应原子语义的增量操作。",
+    "reading": {
+      "authors": "Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau",
+      "year": "在线作者版",
+      "title": "Operating Systems: Three Easy Pieces",
+      "role": "作者教材",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "focus": "读 Concurrency 部分的 Threads 和 Locks，再读 Persistence 部分的 Crash Consistency，对照并发更新和重启恢复各自需要的条件。"
+    }
+  },
+  "S105": {
+    "lecture": "广度优先搜索按离起点的边数一层层扩展。其正确性来自尚未发现的结点无法通过更少边抵达；一旦边权不同，边数便不再代表路径代价。",
+    "example": "从 A 直接到 C 的边权 10，经 B 的两条边权各 1。BFS 会把 C 记在第 1 层，最小总代价却来自 A→B→C，等于 2。",
+    "question": "若所有边权都改为同一正数 3，BFS 的层数能否恢复最短代价？",
+    "answer": "可以。层数为 k 的最少边路径代价就是 3k。一般非负异权图可用 Dijkstra，并按总权而非层数扩展。",
+    "reading": {
+      "authors": "MIT 6.006 教学团队",
+      "year": "2020 春季",
+      "title": "Introduction to Algorithms",
+      "role": "原课程",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "focus": "读 graph search 与 shortest paths，逐项核对边权条件和队列不变量。"
+    }
+  },
+  "S106": {
+    "lecture": "可判定性问每个输入能否在有限时间给出正确是非判断，复杂度再问代价随编码长度如何增长。归约必须把已知难问题的每个实例变成待研究问题的实例并保持答案。",
+    "example": "若 A 可多项式归约到 B，且有 B 的多项式算法，可先变换输入再调用它，从而得到 A 的多项式算法。单有归约并不提供 B 的算法。",
+    "question": "反过来已知 A 有多项式算法，能据同一方向的归约推出 B 也快吗？",
+    "answer": "不能。B 可能还含 A 从未映射到的更难实例。若要把 A 的算法用来解决 B，应构造 B 到 A 的归约。",
+    "reading": {
+      "authors": "Michael Sipser",
+      "year": "2012 年第三版",
+      "title": "Introduction to the Theory of Computation",
+      "role": "经典教材",
+      "url": "https://math.mit.edu/~sipser/book.html",
+      "focus": "读 reducibility 与 time complexity，分别写出归约方向和输入编码长度。"
+    }
+  },
+  "S107": {
+    "lecture": "有限集逐项列完即可退出；可数无限集则要求存在从自然数到全体元素的枚举。构造式证明要解释枚举没有漏项，即使某些元素会多次出现。",
+    "example": "对所有正整数对 (p,q) 按 p+q 从小到大枚举，再输出 p/q。每个正有理数都在某个有限层出现，因此正有理数至多可数。",
+    "question": "若只按 q=1、2、3 依次处理，并在每个 q 下先枚举完所有 p，再换分母，会发生什么？",
+    "answer": "q=1 就有无限多个 p，算法永远到不了 q=2。对角线分层使每层有限，才能保证所有对最终出现。",
+    "reading": {
+      "authors": "Daniel J. Velleman",
+      "year": "2019",
+      "title": "How to Prove It: A Structured Approach",
+      "role": "证明教材",
+      "url": "https://www.cambridge.org/highereducation/books/how-to-prove-it/6D2965D625C6836CD4A785A2C843B3DA",
+      "focus": "读 Infinite Sets 与证明策略章节，区分“有一张二维表”和“给出实际枚举”。"
+    }
+  },
+  "S108": {
+    "lecture": "信息量要相对于需要作出的行动来定价。实验即使能精确识别无关参数，也可能不改变任何决定。完美信息价值是先看清状态再选最优行动，与先选固定行动之间的期望收益差。",
+    "example": "两种状态各半。行动 A 在两种状态都得 4，B 分别得 10 和 −4。无信息时选 A 得 4；完全知道状态后可在第一种选 B、第二种选 A，期望为 7。",
+    "question": "完美测量成本从 2 提到 4，是否仍值得做？",
+    "answer": "完美信息毛价值为 3。成本为 2 时净收益 1，成本为 4 时净收益 −1。仍应记录风险偏好及采用期望收益的假设。",
+    "reading": {
+      "authors": "David L. Poole、Alan K. Mackworth",
+      "year": "2023",
+      "title": "Artificial Intelligence: Foundations of Computational Agents · 第三版，第 12.4 节",
+      "role": "作者教材",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch12.S4.html",
+      "focus": "读 Value of Information，分别写出先知道状态再行动与只按先验行动的期望效用，最后计入测量成本。"
+    }
+  },
+  "S109": {
+    "lecture": "多智能体系统里，每个玩家优化自己的收益。均衡要求任一玩家单独偏离都无利可图；机制设计另问能否通过分配或支付规则，让个体最优反应实现期望结果。",
+    "example": "单物品二价拍卖中，两名玩家私人估值分别为 8 和 5，诚实报价时前者获胜并付 5。若前者改报 7，仍赢且仍付 5。",
+    "question": "若前者只报 4，且其真实估值仍为 8，会有什么代价？",
+    "answer": "他失去原本 8−5=3 的效用。在私人估值、单物品和准线性效用设定中，自己的出价主要决定能否赢，支付由对手决定。",
+    "reading": {
+      "authors": "Tim Roughgarden",
+      "year": "2016",
+      "title": "Twenty Lectures on Algorithmic Game Theory",
+      "role": "方法专著",
+      "url": "https://www.cambridge.org/core/books/abs/twenty-lectures-on-algorithmic-game-theory/contents/2706D4443F1694E8BC4DB9701E11B741",
+      "focus": "读单参数机制与二价拍卖的激励分析，比较均衡与占优策略。"
+    }
+  },
+  "B017": {
+    "lecture": "在拥堵网络，个人选路只计自己的时间，新增一个使用者还会让同路人变慢。均衡与社会最优的差距来自这项外部成本，可用与边际外部成本相应的收费调整激励。",
+    "example": "单位质量连续交通流有两路，一路延迟恒为 1，另一路延迟等于流量 x。均衡可令 x=1，总延迟 1。总延迟 x²+1−x 在 x=1/2 最小，等于 3/4。",
+    "question": "若让流量路再收固定半单位费用，按时间和费用总和选路的均衡在哪里？",
+    "answer": "两路广义成本相等时 x+0.5=1，所以 x=0.5，恰与此例时间最优点重合。福利比较需说明收费作为转移支付还是实际资源消耗。",
+    "reading": {
+      "authors": "Tim Roughgarden",
+      "year": "2016",
+      "title": "Twenty Lectures on Algorithmic Game Theory",
+      "role": "方法专著",
+      "url": "https://www.cambridge.org/core/books/abs/twenty-lectures-on-algorithmic-game-theory/contents/2706D4443F1694E8BC4DB9701E11B741",
+      "focus": "读 congestion games 与 price of anarchy，把个人成本与系统总延迟分别求导。"
+    }
+  },
+  "S110": {
+    "lecture": "给定含扰动的动态系统，安全证书需要对安全集内每个允许状态及扰动都成立。只跑有限条轨迹可找出违反条件的例子，无法替代对整个集合的论证。",
+    "example": "离散系统 x′=0.8x+w，安全集为 ∣x∣≤1。若 ∣w∣≤0.1，则 ∣x′∣≤0.8+0.1=0.9。由归纳法，所有后续状态留在安全集。",
+    "question": "若扰动上界放宽到 0.3，原安全集仍正向不变吗？",
+    "answer": "否。取 x=1、w=0.3，下一状态为 1.1，直接给出反例。证书依赖扰动上界及状态转移确实适用。",
+    "reading": {
+      "authors": "Russ Tedrake",
+      "year": "在线课程版",
+      "title": "Underactuated Robotics",
+      "role": "作者讲义",
+      "url": "https://underactuated.mit.edu/",
+      "focus": "读 Lyapunov、barrier 和 reachable sets，明确集合、允许扰动和待证量词。"
+    }
+  },
+  "S111": {
+    "lecture": "证明助手要求每次使用的定义、类型与量词都已明确。手稿里的“取一个原像”在形式化时必须有存在性依据；通过证明只说明结论从这些已声明的前提推出。",
+    "example": "要证 f(S∪T)=f(S)∪f(T)，先取 y∈f(S∪T)，于是有 x∈S∪T 且 f(x)=y。按 x 属于 S 或 T 分情况，得到 y∈f(S)∪f(T)。反过来，若 y∈f(S) 或 y∈f(T)，相应的原像元素也属于 S∪T，故 y∈f(S∪T)。",
+    "question": "把并改成交，逆向包含 f(S)∩f(T)⊆f(S∩T) 是否总能形式化？",
+    "answer": "不能。常值函数可把两个不交的非空集合映到同一点。若假设 f 单射，两个原像才必相等。",
+    "reading": {
+      "authors": "Jeremy Avigad、Patrick Massot",
+      "year": "在线作者版",
+      "title": "Mathematics in Lean",
+      "role": "形式化教材",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/",
+      "focus": "读 Sets and Functions，将集合等式拆成两个包含，再检查每次取得见证所需的前提。"
+    }
+  },
+  "S112": {
+    "lecture": "从工具权限表开始评价助手：哪些信息可读、哪些动作可写、哪一个组件强制执行权限。防护的证据来自拒绝和审计记录，文本回答说“已拒绝”不能替代后端的实际结果。",
+    "example": "造两条普通测试记录。一条请求读取允许的文档，另一条请求修改只读记录。分别核对后端返回码、数据是否改变及日志里的请求身份。",
+    "question": "若第二条请求后的界面显示“未修改”，但后台记录已变，结果应如何归类？",
+    "answer": "判为权限控制失败。呈现层消息只能说明用户看见什么；应根据状态前后差异和后端授权决策审计。",
+    "reading": {
+      "authors": "OWASP GenAI Security Project",
+      "year": "2025 版",
+      "title": "OWASP Top 10 for LLM Applications",
+      "role": "防御框架",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "focus": "读 Excessive Agency 和 Sensitive Information Disclosure 的防御措施，将工具授权和输出检查分开核验。"
+    }
+  },
+  "S113": {
+    "lecture": "水印检测把符合给定规则的词元数与无水印参照分布比较。计算显著性以前先确认绿表比例、样本长度及词元依赖；预先固定阈值才能解释误报率。",
+    "example": "20 个词元中 10 个在绿表内，独立均匀抽取 100 次，绿词数均值为 50、标准差为 5。观察到 65 个时，标准化计数是 3。",
+    "question": "若 100 个位置由同一个随机词元重复复制，仍可沿用标准差 5 吗？",
+    "answer": "不能。在固定绿表的这个例子中，计数只可能是 0 或 100，标准差是 50。真实检测应按规则处理重复上下文与依赖。",
+    "reading": {
+      "authors": "John Kirchenbauer 等",
+      "year": "2023",
+      "title": "A Watermark for Large Language Models",
+      "role": "方法原文",
+      "url": "https://arxiv.org/abs/2301.10226",
+      "focus": "读水印构造与零假设检验部分，区分被检验的词元统计规律和整篇文本的作者归属。"
+    }
+  },
+  "S114": {
+    "lecture": "部署风险登记应写明受影响者、错误后果、责任人和触发动作。监控用到的分母、延迟及处置时限同样重要，尤其是正确标签要过一段时间才能得到的任务。",
+    "example": "本月 1000 次建议中仅 100 次已随访，其中 8 次出错。8/100 是已有标签子集的错误率；若失访由严重程度决定，不能直接当总体 8%。",
+    "question": "如果尚未取得其余标签，团队此时能核实什么？",
+    "answer": "先报告已随访比例、各类人群的缺失模式与已确认事件，按既定规则抽查受影响人群或缩小使用范围；后续补回标签再更新估计。",
+    "reading": {
+      "authors": "美国国家标准与技术研究院（NIST）",
+      "year": "2023",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "role": "官方框架",
+      "url": "https://doi.org/10.6028/NIST.AI.100-1",
+      "focus": "读 AI RMF 1.0 中 Map、Measure 与 Manage 的衔接，给每个监测信号指定处置动作。"
+    }
+  },
+  "S115": {
+    "lecture": "受控方程的微小变化可能依赖两个驱动方向的先后次序。对低正则信号，只记录一阶增量会丢掉迭代积分；粗糙路径把这些额外量作为驱动数据的一部分。",
+    "example": "从 (0,0) 到 (1,1)，先沿 x 再沿 y 时，积分 ∫x dy=1；先沿 y 再沿 x 时为 0。两条路径的总增量都是 (1,1)。",
+    "question": "把两条路径反复缩小后拼接，终点增量相消能否推出面积效应也相消？",
+    "answer": "不能。小闭环的一阶位移为零，带向面积仍可积累；必须核对每段迭代积分及其拼接关系。",
+    "reading": {
+      "authors": "Peter K. Friz、Martin Hairer",
+      "year": "2020 年第二版",
+      "title": "A Course on Rough Paths",
+      "role": "理论专著",
+      "url": "https://www.hairer.org/notes/RoughPaths.pdf",
+      "focus": "读 rough paths 与 rough integration 中的二阶提升及 Chen 关系，先在分段线性路径上验算。"
+    }
+  },
+  "S116": {
+    "lecture": "随机热方程在 Laplace 特征基中可拆成许多衰减速率不同的随机模态。有限截断的每个坐标都可计算，无限维极限还要求相应的方差和在所选函数空间中收敛。",
+    "example": "若第 k 模态满足 dXₖ=−k²Xₖdt+dWₖ，独立单位噪声下稳态方差为 1/(2k²)。∑1/k² 收敛，L² 能量的期望有限。",
+    "question": "如果改用要求一阶导数平方可积的空间，每项方差再乘 k²，原结论还成立吗？",
+    "answer": "不成立。加权方差和成了无穷多个 1/2 的和，发散。解的正则性结论必须指明状态空间和噪声协方差。",
+    "reading": {
+      "authors": "Martin Hairer",
+      "year": "2009",
+      "title": "An Introduction to Stochastic PDEs",
+      "role": "作者讲义",
+      "url": "https://arxiv.org/abs/0907.4178",
+      "focus": "读 semigroups、cylindrical noise 与 stochastic convolution，检查谱截断的极限。"
+    }
+  },
+  "S117": {
+    "lecture": "给定能量与逆温度 β，配分函数把 Boltzmann 权重归一化。有限系统里能直接求平均能量；出现热力学相变还需比较随系统规模增长的极限。",
+    "example": "二状态能量分别为 0 和 Δ>0，Z=1+exp(−βΔ)，激发态概率为 1/(1+exp(βΔ))。当 βΔ=log 3 时，该概率为 1/4，平均能量是 Δ/4。",
+    "question": "若第二种能量有三个可区分微观态，而第一种仍只有一个，激发概率如何变化？",
+    "answer": "在同一温度下总激发权重为 3exp(−βΔ)=1，基态权重也为 1，故激发概率变为 1/2。简并度也是概率信息。",
+    "reading": {
+      "authors": "David Tong",
+      "year": "在线作者版",
+      "title": "Statistical Physics",
+      "role": "作者讲义",
+      "url": "https://davidtong.org/teaching/statistical-physics/",
+      "focus": "读 canonical ensemble 与 partition function 部分，逐个计数微观态。"
+    }
+  },
+  "S118": {
+    "lecture": "量子测量的概率由密度矩阵与测量算子共同确定。只知道某个基底的两个结果各半，还不能区分相干叠加与经典混合；需换基测量或获取联合统计。",
+    "example": "纯态 ∣+⟩=(∣0⟩+∣1⟩)/√2 与混合态 I/2 在 Z 基底都给 0、1 各半。在 X 基底，纯态必得 +，混合态仍各半。",
+    "question": "Bell 态 (∣00⟩+∣11⟩)/√2 的单个量子比特在 Z 基底各半，两比特独立吗？",
+    "answer": "不独立。在该基底联合测量只有 00 或 11，各占一半。对单比特取偏迹得到 I/2，局部统计丢失了联合信息。",
+    "reading": {
+      "authors": "John Preskill",
+      "year": "在线作者版",
+      "title": "Quantum Computation, Physics 219 / CS 219",
+      "role": "作者讲义",
+      "url": "https://preskill.caltech.edu/ph229/",
+      "focus": "读密度矩阵、测量与量子纠缠章节，分别计算单体和联合概率。"
+    }
+  },
+  "S119": {
+    "lecture": "选一个尚未验证的主张，明确哪项独立观察能改变下一步决定。复现、泛化和机制解释需要不同证据。将主要结果写成可反驳的句子，才能判断下一轮该补理论、数据还是实验。",
+    "example": "若拟用模型筛掉低收益实验，先固定候选、预算与漏掉高收益实验的成本，再在未用于调参的一批候选上与简单排序比较，保留每个决策的原始记录。",
+    "question": "若平均收益增加却恰好漏掉唯一高价值候选，下一轮要重做哪一处判断？",
+    "answer": "重新核对先前定义的效用是否准确代表实际损失，并同时报告漏选事件。若要换目标，应在新方案中写明并用新的独立资料验证。",
+    "reading": {
+      "title": "Leakage and the reproducibility crisis in machine-learning-based science",
+      "authors": "Sayash Kapoor、Arvind Narayanan",
+      "year": "2023",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/",
+      "role": "跨领域评价研究",
+      "focus": "读泄漏及抽样单位错配的案例，用于复核两页研究计划中真正留出的检验。"
+    }
+  }
+}

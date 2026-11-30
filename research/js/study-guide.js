@@ -4,7 +4,8 @@ const guideHref = (day, section = '') => '#route/'+day+(section?'?section='+sect
 const anchorId = (day, section) => (day===1?'day-one-':'day-'+day+'-')+section;
 
 export function createStudyGuides(guides, route, {
-  esc, p, link, external, table, hero, pointName, labName, readCode, sectionReadings
+  esc, p, link, external, table, hero, pointName, labName, readCode, sectionReadings,
+  practice, stepName, intake, noteEditor, getState
 }) {
   const byDay = new Map(guides.map(guide=>[guide.day,guide]));
   const sectionsByPoint = new Map();
@@ -31,9 +32,11 @@ export function createStudyGuides(guides, route, {
       const guide=byDay.get(day);
       return '<li><span class="study-guide-number">Day '+day+'</span><div><h2>'
         +link(guideHref(day),guide?.title||title)+'</h2>'
-        +(guide?p(guide.introduction):'')+'</div></li>';
+        +(practice[day]?p(practice[day].goal):p(guide?.introduction||''))
+        +link(guideHref(day,anchorId(day,'research-task')),'直接做研究练习')+'</div></li>';
     }).join('');
-    return hero('14 天科研专题','按正在写的研究问题选一天。每一篇都有核心算例、适用条件和一题复算，还可以继续查相关知识点。')
+    return hero('14 天科研专题','短线按当前研究问题选一天。先跟着算一遍，再独立做当日的研究练习；需要补基础时，可回到对应的长期步骤。')
+      +'<p>'+link('../#current','进入长线 · 继续当前步骤')+'</p>'
       +'<ol class="study-guide-index" aria-label="研究专题">'+entries+'</ol>'
       +'<p>'+link('#route?view=plan','查看 14 天课程安排')+'</p>';
   }
@@ -79,6 +82,32 @@ export function createStudyGuides(guides, route, {
       +'<p>'+link('examples/'+file,'下载复现脚本')+'</p></section>';
   }
 
+  function taskHref(day) {
+    return guideHref(day,anchorId(day,'research-task'));
+  }
+
+  function researchTask(day) {
+    const task=practice[day];
+    const r=task.reading;
+    const foundations=task.foundations.map(item=>'<li>'+link('../#guide-'+item.step,item.step+' · '+stepName(item.step))+p(item.why)+'</li>').join('');
+    const materials=intake.filter(item=>item.placement.day===day);
+    const extensions=materials.length?'<details><summary>相关新材料与学习时机</summary><ul>'
+      +materials.map(item=>'<li>'+link('#intake/'+item.id,item.title)+' · '+esc(item.decision)+p(item.placement.why)+'</li>').join('')+'</ul></details>':'';
+    return '<section class="lesson-section study-guide-section" id="'+anchorId(day,'research-task')+'"><h2>本日研究练习</h2>'
+      +p(task.goal)+'<h3>对照任务</h3>'+p(task.task)+'<h3>先作预测</h3>'+p(task.prediction)
+      +'<details><summary>查看研究练习解答</summary>'+p(task.answer)+'</details>'
+      +'<h3>留下的结果</h3>'+p(task.deliverable)
+      +'<h3>对照原文</h3><p>'+external(r.url,r.title)+'</p><p class="small muted">'+esc(r.authors+' · '+r.year+' · '+r.role)+'</p>'+p(r.focus)
+      +'<details><summary>对应的长线基础</summary><ul>'+foundations+'</ul></details>'+extensions
+      +'<details><summary>记录本日的推导或实验结果</summary>'+noteEditor({id:'route-day-'+day})+'</details></section>';
+  }
+
+  function practiceNotes() {
+    const entries=route.filter(d=>getState().records['route-day-'+d.day]?.note);
+    if (!entries.length) return '';
+    return '<section><h2>短线研究练习记录</h2>'+entries.map(d=>'<details><summary>Day '+d.day+' · '+esc(d.title)+'</summary>'
+      +'<p style="white-space:pre-wrap">'+esc(getState().records['route-day-'+d.day].note)+'</p>'+link(taskHref(d.day),'回到当日练习')+'</details>').join('')+'</section>';
+  }
   async function page(day, target) {
     const guide=byDay.get(day);
     if (!guide) {
@@ -93,7 +122,7 @@ export function createStudyGuides(guides, route, {
     const applyId=anchorId(day,'application'),practiceId=anchorId(day,'practice');
     const coreExercises=guide.focusExercise===undefined?guide.exercises:[guide.exercises[guide.focusExercise]];
     const extraExercises=guide.focusExercise===undefined?[]:guide.exercises.filter((_,index)=>index!==guide.focusExercise);
-    const jumpLinks=[...mainSections.map(section=>[anchorId(day,section.id),section.title]),[applyId,'放到研究中'],[practiceId,'独立复算']];
+    const jumpLinks=[...mainSections.map(section=>[anchorId(day,section.id),section.title]),[applyId,'放到研究中'],[practiceId,'独立复算'],[anchorId(day,'research-task'),'本日研究练习']];
     const extrasOpen=supplemental.some(section=>anchorId(day,section.id)===target)||target===anchorId(day,'code');
     const optional=supplemental.length||guide.code
       ? '<details class="study-guide-extra"'+(extrasOpen?' open':'')+'><summary>展开补充讲解与代码</summary>'
@@ -110,7 +139,7 @@ export function createStudyGuides(guides, route, {
       +'<section class="lesson-section study-guide-section" id="'+practiceId+'"><h2>独立复算</h2>'
       +coreExercises.map(exercise).join('')
       +(extraExercises.length?'<details><summary>更多练习</summary>'+extraExercises.map(exercise).join('')+'</details>':'')+'</section>'
-      +optional
+      +researchTask(day)+optional
       +'<div class="study-guide-resources"><h2>继续深入</h2><div class="dependency-links">'
       +link(guideHref(day)+'?view=plan','配套课程与自测')+labs.join('')+'</div></div></div>';
   }
@@ -139,5 +168,5 @@ export function createStudyGuides(guides, route, {
       +days.map(({day})=>link(guideHref(day),'Day '+day+' · '+byDay.get(day).title)).join('')+'</div></div>';
   }
 
-  return {overview,page,related,forLessons,hasDay:day=>byDay.has(day)};
+  return {overview,page,related,forLessons,taskHref,practiceNotes,hasDay:day=>byDay.has(day)};
 }

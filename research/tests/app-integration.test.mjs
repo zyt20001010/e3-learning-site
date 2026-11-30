@@ -88,6 +88,14 @@ test('direct point entry, reading depths, edits and navigation preserve existing
       await navigate('#syllabus/'+id); assert(html().includes('href="#seminar/'+id+'"'));
       await navigate('#seminar/'+id); assert(html().includes('核对答案') && html().includes('data-tex='));
     }
+    for(let day=1;day<=14;day++){
+      await navigate('#route/'+day);
+      assert(html().includes('本日研究练习') && html().includes('查看研究练习解答'));
+      assert(html().includes('data-note="route-day-'+day+'"') && html().includes('../#guide-'));
+    }
+    await fire('input',{dataset:{note:'route-day-8'},value:'测量更新改变了条件均值'});
+    await navigate('#review'); assert(html().includes('短线研究练习记录') && html().includes('测量更新改变了条件均值'));
+    await navigate('#route/8?view=plan'); assert(html().includes('#route/8?section=day-8-research-task'));
     await navigate('#intake/mhc'); assert(html().includes('课堂算例') && html().includes('核对答案'));
     await navigate('#library?q=Hochreiter'); assert(html().includes('Flat Minima'));
     await navigate('#lesson/attention'); assert(html().includes('先预测，再核对'));
