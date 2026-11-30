@@ -4,7 +4,7 @@
 
 无需登录，包含完整学习路线、知识图谱、章节阅读和练习任务。
 
-新增 [E3 Research 科研技术学习](https://zyt20001010.github.io/e3-learning-site/research/)：31 门基础课程、17 个数学实验、14 天路线、论文索引与独立学习记录。详细完成范围与维护方法见 [Research 说明](research/README.md)。
+新增 [E3 Research 科研技术学习](https://zyt20001010.github.io/e3-learning-site/research/)：12 项长期能力、14 门自编课程讲义、31 门基础课的逐点导读、可运行实验和个人掌握记录。详细完成范围与维护方法见 [Research 说明](research/README.md)。
 
 课程标题按学习内容命名，章节页列出学习目标、阅读范围和练习任务。“学术表达与答辩”包含研究报告、十分钟汇报与提问练习。
 

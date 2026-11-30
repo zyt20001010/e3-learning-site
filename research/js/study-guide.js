@@ -4,7 +4,7 @@ const guideHref = (day, section = '') => '#route/'+day+(section?'?section='+sect
 const anchorId = (day, section) => (day===1?'day-one-':'day-'+day+'-')+section;
 
 export function createStudyGuides(guides, route, {
-  esc, p, link, external, table, hero, pointName, labName, readCode
+  esc, p, link, external, table, hero, pointName, labName, readCode, sectionReadings
 }) {
   const byDay = new Map(guides.map(guide=>[guide.day,guide]));
   const sectionsByPoint = new Map();
@@ -51,7 +51,7 @@ export function createStudyGuides(guides, route, {
     return '<section id="'+anchorId(day,section.id)+'" class="lesson-section study-guide-section">'
       +'<'+heading+'>'+esc(section.title)+'</'+heading+'>'+renderBlocks(section.blocks,section.id)
       +(section.points.length?'<div class="dependency-links" aria-label="相关知识点">'
-        +section.points.map(id=>link('#concept/'+id,pointName(id))).join('')+'</div>':'')
+        +section.points.map(id=>link('#concept/'+id,pointName(id))).join('')+'</div>':'')+(sectionReadings?.(section.points)||'')
       +'</section>';
   }
 

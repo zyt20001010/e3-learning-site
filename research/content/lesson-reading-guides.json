@@ -1,0 +1,965 @@
+{
+  "attention": {
+    "readings": [
+      {
+        "concept": "Q、K、V 与自回归掩码",
+        "title": "Attention Is All You Need",
+        "url": "https://arxiv.org/abs/1706.03762",
+        "authors": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin",
+        "year": 2017,
+        "role": "架构原文",
+        "focus": "读第 3.2 节，把缩放、逐行归一化、加权求和逐项对到算例。"
+      },
+      {
+        "concept": "注意力权重与解释",
+        "title": "Attention is not Explanation",
+        "url": "https://aclanthology.org/N19-1357/",
+        "authors": "Sarthak Jain、Byron C. Wallace",
+        "year": 2019,
+        "role": "经验反例",
+        "focus": "读改变注意力分布后预测仍可相近的实验，辨明模型和任务范围。"
+      },
+      {
+        "concept": "分块计算注意力",
+        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+        "url": "https://arxiv.org/abs/2205.14135",
+        "authors": "Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré",
+        "year": 2022,
+        "role": "后续系统实现",
+        "focus": "看作者如何分块并在线合并归一化常数，从而在避免写出整张注意力矩阵时仍计算原运算。"
+      }
+    ],
+    "forecast": {
+      "question": "在没有掩码的缩放点积注意力中，保持 Q、K 不变，把 V 的每一行加上同一个向量 v。预测权重及输出如何变化。",
+      "answer": "权重只依赖 Q、K，完全不变。每行权重之和为 1，每个查询的输出都增加 v。相同注意力矩阵可以产生不同预测。"
+    },
+    "project": "令两组值向量产生相同的注意力热图，对照输出差异；再换用分块计算，在相同精度下比较结果和显存占用。"
+  },
+  "backprop": {
+    "readings": [
+      {
+        "concept": "共享权重的反向梯度累加",
+        "title": "Learning representations by back-propagating errors",
+        "url": "https://www.nature.com/articles/323533a0",
+        "authors": "David E. Rumelhart、Geoffrey E. Hinton、Ronald J. Williams",
+        "year": 1986,
+        "role": "神经网络中的经典应用",
+        "focus": "追踪局部误差如何沿连接回传，以及同一权重被多次使用时梯度为何相加。"
+      },
+      {
+        "concept": "长路径中的梯度衰减",
+        "title": "Learning long-term dependencies with gradient descent is difficult",
+        "url": "https://doi.org/10.1109/72.279181",
+        "authors": "Yoshua Bengio、Patrice Simard、Paolo Frasconi",
+        "year": 1994,
+        "role": "梯度传播的限制",
+        "focus": "将递归网络沿时间展开，检查连乘导数和长程依赖学习难度的关系。"
+      }
+    ],
+    "forecast": {
+      "question": "z=wx，损失 L=z²+z，取 w=2、x=3。若只对第二项中的 z 停止梯度，预测损失和 ∂L/∂w。",
+      "answer": "前向仍为 42。第一项传回 2z×x=36，第二项传回 0，梯度从 39 变成 36。"
+    },
+    "project": "分别对完整计算图和停止梯度的版本比较前向数值与自动微分；说明有限差分为什么能验证前者而不能把停止梯度当作普通恒等算子的导数。"
+  },
+  "bandit": {
+    "readings": [
+      {
+        "concept": "按最优概率分配探索",
+        "title": "On the Likelihood that One Unknown Probability Exceeds Another in View of the Evidence of Two Samples",
+        "url": "https://doi.org/10.1093/biomet/25.3-4.285",
+        "authors": "William R. Thompson",
+        "year": 1933,
+        "role": "早期贝叶斯分配",
+        "focus": "读两种成功概率的后验比较，核对贝叶斯抽样规则使用的随机性。"
+      },
+      {
+        "concept": "UCB1 的置信上界",
+        "title": "Finite-time Analysis of the Multiarmed Bandit Problem",
+        "url": "https://people.eecs.berkeley.edu/~russell/classes/cs294/s11/readings/Auer%2Bal%3A2002.pdf",
+        "authors": "Peter Auer、Nicolò Cesa-Bianchi、Paul Fischer",
+        "year": 2002,
+        "role": "算法与有限样本界",
+        "focus": "找出奖励有界、每臂抽样和次优间隙在遗憾界中出现的位置。"
+      }
+    ],
+    "forecast": {
+      "question": "固定总轮数 t 和两臂的经验均值；在 UCB1 指数中将某臂的样本数从 n 改成 4n。预测该臂探索奖励的变化。",
+      "answer": "探索奖励为 √(2 log t/n)，新值减半。经验均值不动，选择次序仍要看另一臂的指数。"
+    },
+    "project": "在同一组预先抽取的伯努利奖励序列上比较 UCB1 与 Thompson 抽样。分别报告累计遗憾与期末推荐最佳臂的频率。"
+  },
+  "branching": {
+    "readings": [
+      {
+        "concept": "线性生灭过程",
+        "title": "On the Generalized “Birth-and-Death” Process",
+        "url": "https://doi.org/10.1214/aoms/1177730285",
+        "authors": "David G. Kendall",
+        "year": 1948,
+        "role": "经典过程模型",
+        "focus": "查看每个个体以给定速率出生、死亡时的概率生成函数，再通过其导数联系阶乘矩。"
+      },
+      {
+        "concept": "从过程到推断",
+        "title": "The Linear Birth–Death Process: An Inferential Retrospective",
+        "url": "https://www.columbia.edu/cu/simontavare/STpapers-pdf/BDP.pdf",
+        "authors": "Simon Tavaré",
+        "year": 2018,
+        "role": "推断发展综述",
+        "focus": "按观察整个过程与仅在离散时刻计数两种设计，追踪哪些速率信息进入似然。"
+      }
+    ],
+    "forecast": {
+      "question": "单个祖先、常出生率 b 与死亡率 d 相等。保持 b=d，将两者都翻倍，短时间内均值与二阶阶乘矩的初始斜率怎样变化？",
+      "answer": "均值斜率 b−d 始终为 0。二阶阶乘矩从 0 出发，初始斜率等于 2b，随两种速率一起翻倍。"
+    },
+    "project": "生成两个净增长率相同、总周转率不同的过程，比较独立重复的样本均值与二阶阶乘矩。随后加入独立抽检，检查识别是否依赖已知检测率。"
+  },
+  "causality": {
+    "readings": [
+      {
+        "concept": "潜在结局与平均效应",
+        "title": "Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies",
+        "url": "https://dash.harvard.edu/entities/publication/73120378-82c0-6bd4-e053-0100007fdf3b",
+        "authors": "Donald B. Rubin",
+        "year": 1974,
+        "role": "经典框架",
+        "focus": "查看同一个体的两个潜在结局及处理分配机制，区分目标的定义与可估计条件。"
+      },
+      {
+        "concept": "倾向评分与平衡",
+        "title": "The central role of the propensity score in observational studies for causal effects",
+        "url": "https://doi.org/10.1093/biomet/70.1.41",
+        "authors": "Paul R. Rosenbaum、Donald B. Rubin",
+        "year": 1983,
+        "role": "调整方法的发展",
+        "focus": "核对强可忽略处理分配条件；比较按全部协变量标准化和倾向评分平衡的关系。"
+      },
+      {
+        "concept": "标准化识别证明",
+        "title": "Causal Inference: What If",
+        "url": "https://miguelhernan.org/whatifbook",
+        "authors": "Miguel A. Hernán, James M. Robins",
+        "year": 2020,
+        "role": "教材推导",
+        "focus": "读第二部分前的交换性、正值与标准化章节，给课堂公式中的每一步注明所用条件。"
+      }
+    ],
+    "forecast": {
+      "question": "在每一层 Z 中，处理组和对照组风险之差都为 −0.1。若把目标人群中 Z=1 的比例从 0.2 改到 0.8，标准化风险差怎样变化？",
+      "answer": "两次都是 −0.1，因为它是各层共同风险差的加权平均。标准化后每组的风险本身仍可能改变。把差异解释为因果还依赖层内可交换、正值和一致性。"
+    },
+    "project": "生成同一组层内风险，分别改变目标人群构成和处理分配率。保留粗风险差与标准化风险差，找出哪个变化造成方向反转。"
+  },
+  "convolution": {
+    "readings": [
+      {
+        "concept": "局部感受野与权重共享",
+        "title": "Gradient-Based Learning Applied to Document Recognition",
+        "url": "https://leon.bottou.org/papers/lecun-98h",
+        "authors": "Yann LeCun、Léon Bottou、Yoshua Bengio、Patrick Haffner",
+        "year": 1998,
+        "role": "代表性网络",
+        "focus": "看 LeNet-5 如何将同一卷积核用于不同位置，并区分卷积层与下采样层。"
+      },
+      {
+        "concept": "下采样与平移敏感性",
+        "title": "Making Convolutional Networks Shift-Invariant Again",
+        "url": "https://proceedings.mlr.press/v97/zhang19a.html",
+        "authors": "Richard Zhang",
+        "year": 2019,
+        "role": "经验边界与改进",
+        "focus": "比较普通下采样与先低通后下采样，记录作者用什么指标评价平移后的预测一致性。"
+      }
+    ],
+    "forecast": {
+      "question": "在零填充、步幅为 1 的一维互相关中，把整条输入右移一个格再裁回原长度。输出哪些位置仍可与旧输出的平移严格相等？",
+      "answer": "凡是新、旧感受野完全对齐且没有受裁切影响的位置，卷积共享权重给出相同值。边缘依赖补值，需按具体核和裁切逐项检查。"
+    },
+    "project": "固定卷积核，测量单位平移前后特征图的对齐误差；分别改变填充、步长与低通处理，把边界误差和下采样混叠分开。"
+  },
+  "counterfactual": {
+    "readings": [
+      {
+        "concept": "潜在结局与平均效应",
+        "title": "Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies",
+        "url": "https://dash.harvard.edu/entities/publication/73120378-82c0-6bd4-e053-0100007fdf3b",
+        "authors": "Donald B. Rubin",
+        "year": 1974,
+        "role": "经典框架",
+        "focus": "查看同一个体的两个潜在结局及处理分配机制，区分目标的定义与可估计条件。"
+      },
+      {
+        "concept": "个体因果概率的上下界",
+        "title": "Probabilities of causation: Bounds and identification",
+        "url": "https://ftp.cs.ucla.edu/pub/stat_ser/r271-A.pdf",
+        "authors": "Jin Tian、Judea Pearl",
+        "year": 2000,
+        "role": "部分识别与附加限制",
+        "focus": "区分实验边缘、观测信息与单调性，各自怎样收紧必要或充分因果概率的界。"
+      }
+    ],
+    "forecast": {
+      "question": "二元结局满足 P(Y₀=1)=0.3、P(Y₁=1)=0.7。仅据这两个边缘，预测获益者 P(Y₁=1,Y₀=0) 的最小值与最大值。",
+      "answer": "令 q=P(Y₁=1,Y₀=1)，Fréchet 界给出 0≤q≤0.3。获益比例为 0.7−q，故在 [0.4,0.7]。两个端点都能构造出非负的联合表。"
+    },
+    "project": "固定两种干预的边缘分布，在所有可行配对中比较获益比例；再加入单调性，说明是哪一格联合概率被排除。"
+  },
+  "diffusion": {
+    "readings": [
+      {
+        "concept": "正向破坏信息与逆向生成",
+        "title": "Deep Unsupervised Learning using Nonequilibrium Thermodynamics",
+        "url": "https://proceedings.mlr.press/v37/sohl-dickstein15.html",
+        "authors": "Jascha Sohl-Dickstein 等",
+        "year": 2015,
+        "role": "早期扩散生成框架",
+        "focus": "追踪固定正向扩散如何连接数据与简单分布，以及逆向转移需要学习哪一项。"
+      },
+      {
+        "concept": "离散去噪与噪声预测",
+        "title": "Denoising Diffusion Probabilistic Models",
+        "url": "https://arxiv.org/abs/2006.11239",
+        "authors": "Jonathan Ho、Ajay Jain、Pieter Abbeel",
+        "year": 2020,
+        "role": "经典训练方法",
+        "focus": "从前向边缘表达式找到噪声 ε 的监督信号，对照逆向参数化。"
+      },
+      {
+        "concept": "连续时间 score 与逆向动力学",
+        "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+        "url": "https://arxiv.org/abs/2011.13456",
+        "authors": "Yang Song、Jascha Sohl-Dickstein、Diederik P. Kingma、Abhishek Kumar、Stefano Ermon、Ben Poole",
+        "year": 2021,
+        "role": "连续时间统一",
+        "focus": "核对反向 SDE 用到的是对应时间的数据 score，区分漂移项与噪声尺度。"
+      },
+      {
+        "concept": "共享训练目标的其他采样路径",
+        "title": "Denoising Diffusion Implicit Models",
+        "url": "https://arxiv.org/abs/2010.02502",
+        "authors": "Jiaming Song、Chenlin Meng、Stefano Ermon",
+        "year": 2020,
+        "role": "替代采样机制",
+        "focus": "看作者怎样构造相同边缘和训练目标下的非马尔可夫过程及确定性采样。"
+      }
+    ],
+    "forecast": {
+      "question": "固定 x₀，对于 xₜ=√ᾱₜ x₀+√(1−ᾱₜ)ε，把 ᾱₜ 从 0.9 降到 0.1，预测单位方差噪声下的条件方差。",
+      "answer": "条件均值由 √0.9 x₀ 变为 √0.1 x₀，条件方差由 0.1 增为 0.9。若同时随机抽取 x₀，还要加入条件均值的跨样本方差。"
+    },
+    "project": "用同一一维高斯目标验证给定起点和随机起点两种方差，比较已知 score 与有偏 score 对逆向采样均值的影响。"
+  },
+  "experimental-design": {
+    "readings": [
+      {
+        "concept": "以先验和后验衡量实验信息",
+        "title": "On a Measure of the Information Provided by an Experiment",
+        "url": "https://doi.org/10.1214/aoms/1177728069",
+        "authors": "D. V. Lindley",
+        "year": 1956,
+        "role": "经典设计准则",
+        "focus": "读对参数先验取平均的设计问题，辨明实验实施前对哪些随机量积分。"
+      },
+      {
+        "concept": "非线性系统中的期望信息计算",
+        "title": "Simulation-based optimal Bayesian experimental design for nonlinear systems",
+        "url": "https://arxiv.org/pdf/1108.4146",
+        "authors": "Xun Huan, Youssef M. Marzouk",
+        "year": 2013,
+        "role": "数值实现",
+        "focus": "比较模型预测、后验近似和设计优化三层计算，找出内层似然估计可能引入的误差。"
+      }
+    ],
+    "forecast": {
+      "question": "两个候选机制的先验各半。设计 A 在两机制下的阳性率都是 0.5，设计 B 分别为 0.8 和 0.2。哪个设计给出更大的预期信息增益？",
+      "answer": "两个设计的边缘阳性率均为 0.5。A 的后验等于先验，信息为零；B 的后验概率为 0.8 或 0.2，信息为 1−H₂(0.8)≈0.278 bit。"
+    },
+    "project": "构造两种有相同输出方差的测量，比较按方差与按期望信息增益选择的结果；再提高其中一项的采集成本，检查单位成本的信息收益。"
+  },
+  "flow-matching": {
+    "readings": [
+      {
+        "concept": "条件速度与边缘速度",
+        "title": "Flow Matching for Generative Modeling",
+        "url": "https://arxiv.org/abs/2210.02747",
+        "authors": "Yaron Lipman、Ricky T. Q. Chen、Heli Ben-Hamu、Maximilian Nickel、Matt Le",
+        "year": 2023,
+        "role": "方法原文",
+        "focus": "对照条件流匹配损失与边缘速度的条件期望，追踪回归目标来自哪条概率路径。"
+      },
+      {
+        "concept": "小批量最优传输配对",
+        "title": "Improving and Generalizing Flow-Based Generative Models with Minibatch Optimal Transport",
+        "url": "https://arxiv.org/abs/2302.00482",
+        "authors": "Alexander Tong 等",
+        "year": 2024,
+        "role": "耦合设计的发展",
+        "focus": "比较不同源目标耦合产生的训练路径，并区分小批量最优性和总体最优传输。"
+      }
+    ],
+    "forecast": {
+      "question": "源和目标都在 {−1,+1} 上等概率。路径按直线连接。若用相同值配对，或总把相反值配对，预测中点分布。",
+      "answer": "相同值配对时每条轨迹速度为 0，中点仍各半落在 −1 与 +1。相反值配对时所有路径都经过 0，中点退化。相同端点边缘不能决定插值过程；中点的条件均值速度还会因相反方向而抵消。"
+    },
+    "project": "在两个一维点云上比较独立配对和单调传输配对。固定端点，测量中间分布及条件速度的方差，检查流模型学习难度是否随配对改变。"
+  },
+  "fourier": {
+    "readings": [
+      {
+        "concept": "正交三角模态分解",
+        "title": "Théorie analytique de la chaleur",
+        "url": "https://digitalcollections.hkust.edu.hk/Detail/objects/b458351",
+        "authors": "Joseph Fourier",
+        "year": 1822,
+        "role": "历史来源",
+        "focus": "看热传导边值问题如何引出三角级数。现代有限点 DFT 有另外的采样与周期假设。"
+      },
+      {
+        "concept": "快速计算离散傅里叶和",
+        "title": "An Algorithm for the Machine Calculation of Complex Fourier Series",
+        "url": "https://doi.org/10.1090/S0025-5718-1965-0178586-1",
+        "authors": "James W. Cooley、John W. Tukey",
+        "year": 1965,
+        "role": "经典快速算法",
+        "focus": "看作者如何分解复指数求和以减少运算量，核对快速算法是否改变可恢复的信息。"
+      },
+      {
+        "concept": "频移与傅里叶变换性质",
+        "title": "EE261 · The Fourier Transform and its Applications · Lecture 8",
+        "url": "https://see.stanford.edu/materials/lsoftaee261/transcripts/TheFourierTransformAndItsApplications-Lecture08.pdf",
+        "authors": "Brad Osgood",
+        "year": 2007,
+        "role": "系统讲义",
+        "focus": "对照连续变换的平移因子与课堂有限周期序列中的相位因子。"
+      }
+    ],
+    "forecast": {
+      "question": "把有限序列循环右移一格。如果只保存其 DFT 幅度，用任意高精度逆变换能否唯一找回原序列的时间起点？",
+      "answer": "不能。每个频率仅乘以模长为 1 的相位因子；循环移位前后幅度完全相同。增加运算精度无法补回被丢弃的相位。"
+    },
+    "project": "用同一对长度为 4 的序列检查循环位移定理，再比较补零到 7 点前后的卷积，定位频域乘法导致的折返项。"
+  },
+  "gnn": {
+    "readings": [
+      {
+        "concept": "普通图的归一化传播",
+        "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+        "url": "https://arxiv.org/abs/1609.02907",
+        "authors": "Thomas N. Kipf, Max Welling",
+        "year": 2017,
+        "role": "代表性架构",
+        "focus": "从带自环的邻接矩阵写出对称度归一化，和简单均值逐行比较。"
+      },
+      {
+        "concept": "超边与节点双向传播",
+        "title": "Hypergraph Neural Networks",
+        "url": "https://arxiv.org/abs/1809.09401",
+        "authors": "Yifan Feng, Haoxuan You, Zizhao Zhang, Rongrong Ji, Yue Gao",
+        "year": 2018,
+        "role": "高阶关系扩展（2018 年预印本）",
+        "focus": "读关联矩阵 H 如何编码一条超边所含的多个节点，核对新关系信息来自数据哪一层。"
+      },
+      {
+        "concept": "邻域聚合的可区分性",
+        "title": "How Powerful are Graph Neural Networks?",
+        "url": "https://arxiv.org/abs/1810.00826",
+        "authors": "Keyulu Xu 等",
+        "year": 2019,
+        "role": "表达能力与反例",
+        "focus": "比较 sum、mean、max 聚合辨别邻居多重集的能力，注意定理对聚合函数的条件。"
+      }
+    ],
+    "forecast": {
+      "question": "若两个节点具有相同的自身特征和相同的邻居特征多重集，使用共享权重与求和聚合，一轮更新后能否把它们区分开？",
+      "answer": "在相同更新规则且无额外节点或边标记时，聚合结果和自身输入都相同，更新值相同。若再加入节点度之外的新观测，结论需重新检查。"
+    },
+    "project": "构造两张压缩成普通边后相同、超边归属却不同的图。固定节点特征，对照普通邻域平均与节点—超边—节点传播的输出。"
+  },
+  "identifiability": {
+    "readings": [
+      {
+        "concept": "观测等价与局部识别",
+        "title": "Identification in Parametric Models",
+        "url": "https://doi.org/10.2307/1913267",
+        "authors": "Thomas J. Rothenberg",
+        "year": 1971,
+        "role": "经典识别理论",
+        "focus": "比较局部识别定义与信息矩阵条件，特别检查参数点的正则性。"
+      },
+      {
+        "concept": "病态反演与正则化",
+        "title": "On the solution of ill-posed problems and the method of regularization",
+        "url": "https://www.mathnet.ru/eng/dan28329",
+        "authors": "A. N. Tikhonov",
+        "year": 1963,
+        "role": "稳定恢复方法",
+        "focus": "观察惩罚项如何限制解的大小，区分含噪反演的稳定性与无噪映射的唯一性。"
+      }
+    ],
+    "forecast": {
+      "question": "只观测 m=a+b，重复测量使 m 的标准误趋近于 0。若允许 a、b 为任意实数，预测目标 a−b 的识别区间。",
+      "answer": "任取差值 d，令 a=(m+d)/2、b=(m−d)/2 都产生同一 m。即使 m 精确已知，d 的可行集仍是整个实数轴。"
+    },
+    "project": "设置两种增加预算的方式：重复同一测量，或增加 a−b 的带噪测量。比较两个目标各自的估计误差，对照信息矩阵秩与最小奇异值。"
+  },
+  "jepa": {
+    "readings": [
+      {
+        "concept": "上下文与目标表征预测",
+        "title": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture",
+        "url": "https://arxiv.org/pdf/2301.08243",
+        "authors": "Mahmoud Assran, Quentin Duval, Ishan Misra, Piotr Bojanowski, Pascal Vincent, Michael Rabbat, Yann LeCun, Nicolas Ballas",
+        "year": 2023,
+        "role": "I-JEPA 方法原文",
+        "focus": "按架构图核对遮蔽块、目标编码器、位置条件和预测器，区分前向计算与反向梯度。"
+      },
+      {
+        "concept": "从图像预测到视频与动作条件",
+        "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
+        "url": "https://arxiv.org/abs/2506.09985",
+        "authors": "Mahmoud Assran 等",
+        "year": 2025,
+        "role": "后续动作条件扩展",
+        "focus": "分别找出视频预训练和有动作数据的后训练。记录用于规划的动作信息来自哪个阶段。"
+      }
+    ],
+    "forecast": {
+      "question": "在 I-JEPA 的一个更新步把目标分支从计算图分离，但上下文编码器仍能学习。若这一步之后把教师的 EMA 系数设为 1，下一次更新前教师参数怎样变化？",
+      "answer": "EMA 更新 θ̄←mθ̄+(1−m)θ。在 m=1 时教师参数保持原值；预测误差仍能通过预测器传到上下文编码器。目标表征的输出还取决于下一次给定的输入。"
+    },
+    "project": "在同一玩具编码器上分开切换停止梯度与教师 EMA 系数，保存两条分支的梯度、更新前后参数与不同输入的表征方差。"
+  },
+  "kernels": {
+    "readings": [
+      {
+        "concept": "再生核与函数空间",
+        "title": "Theory of Reproducing Kernels",
+        "url": "https://pages.stat.wisc.edu/~wahba/stat860public/pdf2/aronszajn.pdf",
+        "authors": "N. Aronszajn",
+        "year": 1950,
+        "role": "经典理论",
+        "focus": "从正定核对应的函数空间读到取值泛函的再生性质，对照有限点 Gram 矩阵。"
+      },
+      {
+        "concept": "正则化解的有限展开",
+        "title": "A Generalized Representer Theorem",
+        "url": "https://www.cise.ufl.edu/~arunava/Teaching/cap6617sp21/Readings/SchHerSmo01.pdf",
+        "authors": "Bernhard Schölkopf、Ralf Herbrich、Alex J. Smola",
+        "year": 2001,
+        "role": "定理推广",
+        "focus": "查看对正则项和经验风险的条件，再核对核岭回归所用的有限和展开。"
+      },
+      {
+        "concept": "高斯交互画像核",
+        "title": "Gaussian interaction profile kernels for predicting drug–target interaction",
+        "url": "https://cs.ru.nl/~tvanlaarhoven/drugtarget2011/paper-2011-08-17.pdf",
+        "authors": "Twan van Laarhoven, Sander B. Nabuurs, Elena Marchiori",
+        "year": 2011,
+        "role": "应用方法原文",
+        "focus": "看药物与靶点各自的画像如何由网络邻接关系构成，判断预测目标那条边何时必须遮蔽。"
+      }
+    ],
+    "forecast": {
+      "question": "若将两个不同样本的“相似度”填成 2、二者自相似度均为 1，那么这个 2×2 矩阵能否是实 Hilbert 空间内积的 Gram 矩阵？",
+      "answer": "矩阵 [[1,2],[2,1]] 的特征值为 3 和 −1。沿 (1,−1) 的二次型为负，不能对应实内积核。"
+    },
+    "project": "先检验自定义相似度的 Gram 矩阵，再做交互画像预测。分别用训练边与全数据重建画像，量化评估中的测试信息泄漏。"
+  },
+  "linear-algebra": {
+    "readings": [
+      {
+        "concept": "奇异值、秩与子空间",
+        "title": "MIT 18.06SC · Lecture 29: Singular Value Decomposition",
+        "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d273f75ee2552a5c3c35ccab37e5edce_MIT18_06SCF11_Ses3.5sum.pdf",
+        "authors": "Gilbert Strang",
+        "year": 2011,
+        "role": "教材推导",
+        "focus": "沿左右奇异向量解释一个方向如何缩放，把重复测量的不可见方向对应到零奇异值。"
+      },
+      {
+        "concept": "矩阵广义逆",
+        "title": "A generalized inverse for matrices",
+        "url": "https://doi.org/10.1017/S0305004100030401",
+        "authors": "Roger Penrose",
+        "year": 1955,
+        "role": "经典代数结果",
+        "focus": "读广义逆的定义方程，检查选出一个解与数据唯一确定真实参数之间的区别。"
+      },
+      {
+        "concept": "病态反演与正则化",
+        "title": "On the solution of ill-posed problems and the method of regularization",
+        "url": "https://www.mathnet.ru/eng/dan28329",
+        "authors": "A. N. Tikhonov",
+        "year": 1963,
+        "role": "稳定恢复方法",
+        "focus": "观察惩罚项如何限制解的大小，区分含噪反演的稳定性与无噪映射的唯一性。"
+      }
+    ],
+    "forecast": {
+      "question": "A=diag(1,0.001)，观测的第二维增加 0.01。在直接求逆时预测两个参数的误差。若只估计第一维，会怎样？",
+      "answer": "第一维误差为零，第二维误差为 0.01/0.001=10。逆矩阵范数描述最坏方向；第一维这个特定目标对本次扰动完全不敏感。"
+    },
+    "project": "对一系列趋近于零的奇异值，分别估计可稳定恢复与近零空间方向的目标，比较直接逆和正则化逆的偏差与噪声放大。"
+  },
+  "mcts": {
+    "readings": [
+      {
+        "concept": "UCT 的树上选择与回传",
+        "title": "Bandit based Monte-Carlo Planning",
+        "url": "https://aima.cs.berkeley.edu/~russell/classes/cs294/s11/readings/Kocsis%2BSzepesvari%3A2006.pdf",
+        "authors": "Levente Kocsis、Csaba Szepesvári",
+        "year": 2006,
+        "role": "算法原文",
+        "focus": "定位每个节点的访问数、回报均值和 UCB 选择；区分树内选择与树外 rollout。"
+      },
+      {
+        "concept": "深树中的探索困难",
+        "title": "Bandit Algorithms for Tree Search",
+        "url": "https://arxiv.org/abs/cs/0703062",
+        "authors": "Pierre-Arnaud Coquelin、Rémi Munos",
+        "year": 2007,
+        "role": "理论边界与改进",
+        "focus": "阅读构造的树例，观察延迟显露的高回报为何使局部乐观选择付出很高搜索代价。"
+      }
+    ],
+    "forecast": {
+      "question": "UCT 在同一父节点比较两个子节点，平均回报相等、访问次数分别为 4 和 16。固定父节点访问数与正探索常数，预测哪一个探索奖金更大。",
+      "answer": "探索项与 1/√n 成正比，访问 4 次的奖金是访问 16 次的两倍，此时先选前者。回传后父节点和所访问路径上的统计量才更新。"
+    },
+    "project": "构造一个深层才有高奖励的树，固定模拟预算，比较 UCT 与均匀搜索选对根行动的频率。改变深度后报告结果是否反转。"
+  },
+  "multimodal": {
+    "readings": [
+      {
+        "concept": "配对数据与双向对比目标",
+        "title": "Learning Transferable Visual Models From Natural Language Supervision",
+        "url": "https://arxiv.org/abs/2103.00020",
+        "authors": "Alec Radford et al.",
+        "year": 2021,
+        "role": "代表性方法",
+        "focus": "读训练伪代码中的相似度矩阵和两个交叉熵，指出正配对由训练样本怎样提供。"
+      },
+      {
+        "concept": "视图中哪些信息被保留",
+        "title": "What Makes for Good Views for Contrastive Learning?",
+        "url": "https://arxiv.org/abs/2005.10243",
+        "authors": "Yonglong Tian 等",
+        "year": 2020,
+        "role": "视图选择与任务条件",
+        "focus": "查看两种视图共享的信息及其与下游标签的关系；利用任务无关共性构造对照。"
+      }
+    ],
+    "forecast": {
+      "question": "两种模态各含等量的 0 与 1。把所有训练配对从 (0,0)、(1,1) 换成 (0,1)、(1,0)，保持单模态样本集合不动。预测统计上可见的变化。",
+      "answer": "两个边缘分布都不变，联合分布和正样本索引却发生交换。依赖正配对的对比学习能看到变化，只读取各边缘的训练目标无法区分两套配对。"
+    },
+    "project": "构造与类标签相关的批次标记，比较同批次和跨批次检索，再随机打乱批次内配对，检查检索能力到底依赖哪项信息。"
+  },
+  "noncommutativity": {
+    "readings": [
+      {
+        "concept": "常系数线性系统的精确传播",
+        "title": "Matrix-Exponentials — MIT Linear Algebra lecture notes",
+        "url": "https://web.mit.edu/~linalg/webpage/Spring17/Matrix-Exponentials.pdf",
+        "authors": "MIT Linear Algebra course materials",
+        "year": 2017,
+        "role": "课程推导",
+        "focus": "从矩阵指数的幂级数出发，同一初态依次代入两种常系数动态。"
+      },
+      {
+        "concept": "算子乘积的极限",
+        "title": "On the product of semi-groups of operators",
+        "url": "https://doi.org/10.1090/S0002-9939-1959-0108732-6",
+        "authors": "H. F. Trotter",
+        "year": 1959,
+        "role": "经典乘积公式",
+        "focus": "对照很多个微小子步的极限和仅交换两个有限步骤的运算，留意生成元条件。"
+      },
+      {
+        "concept": "对称分裂与近似误差",
+        "title": "On the Construction and Comparison of Difference Schemes",
+        "url": "https://doi.org/10.1137/0705041",
+        "authors": "Gilbert Strang",
+        "year": 1968,
+        "role": "后续数值方法",
+        "focus": "对照对称组合怎样抵消低阶误差；区分数值逼近的次序与真实输入的时间次序。"
+      }
+    ],
+    "forecast": {
+      "question": "令 A、B 为同维矩阵，比较 e^(hB)e^(hA) 与 e^(hA)e^(hB)。若初态 x 下 (BA−AB)x 非零，将 h 减半，预测两结果之差的领先项缩放比例。",
+      "answer": "展开至二阶，两种顺序的差为 h²(BA−AB)x+O(h³)。h 足够小时减半约缩为 1/4。若只读出 cᵀx，还需检查 cᵀ(BA−AB)x 是否为零。"
+    },
+    "project": "用同两组生成矩阵，选取一个能看到交换子、另一个使其投影为零的读出。沿多个小步长验证顺序差的阶，并报告哪项差异来自测量。"
+  },
+  "ode-sde": {
+    "readings": [
+      {
+        "concept": "布朗增量、线性 SDE 与离散近似",
+        "title": "Applied Stochastic Differential Equations",
+        "url": "https://users.aalto.fi/~asolin/sde-book/sde-book.pdf",
+        "authors": "Simo Särkkä, Arno Solin",
+        "year": 2019,
+        "role": "系统教材",
+        "focus": "对照线性 SDE 的转移核与 Euler–Maruyama 离散，分别追踪漂移和扩散的量纲。"
+      },
+      {
+        "concept": "线性状态空间的递推滤波",
+        "title": "A New Approach to Linear Filtering and Prediction Problems",
+        "url": "https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf",
+        "authors": "R. E. Kalman",
+        "year": 1960,
+        "role": "经典滤波原文",
+        "focus": "跟踪先验误差协方差、观测创新和增益，标出观测只在何处进入更新。"
+      },
+      {
+        "concept": "非高斯情形的样本近似",
+        "title": "Novel approach to nonlinear/non-Gaussian Bayesian state estimation",
+        "url": "https://doi.org/10.1049/ip-f-2.1993.0015",
+        "authors": "N. J. Gordon、D. J. Salmond、A. F. M. Smith",
+        "year": 1993,
+        "role": "滤波方法扩展",
+        "focus": "看预测粒子如何按观测似然更新和重抽样，比较与线性高斯滤波的信息需求。"
+      }
+    ],
+    "forecast": {
+      "question": "在 Euler–Maruyama 单步中固定扩散系数 σ，把步长缩到原来的 1/4。预测噪声增量的标准差和方差。",
+      "answer": "布朗增量的方差等于步长。噪声标准差变为 1/2，方差变为 1/4；固定漂移系数的确定性增量同样变为 1/4。"
+    },
+    "project": "对线性均值回复过程，固定总时长，用嵌套布朗增量比较不同步长的 Euler 结果与精确转移。再加测量噪声，区分离散化误差和滤波误差。"
+  },
+  "ope": {
+    "readings": [
+      {
+        "concept": "上下文老虎机中的双重稳健估计",
+        "title": "Doubly Robust Policy Evaluation and Learning",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/double_robust.pdf",
+        "authors": "Miroslav Dudík, John Langford, Lihong Li",
+        "year": 2011,
+        "role": "方法原文",
+        "focus": "把策略模型、奖励回归与修正项对到一步例子，检查已知倾向概率与奖励模型错误的组合。"
+      },
+      {
+        "concept": "多步策略价值的双重稳健估计",
+        "title": "Doubly Robust Off-policy Value Evaluation for Reinforcement Learning",
+        "url": "https://proceedings.mlr.press/v48/jiang16.html",
+        "authors": "Nan Jiang、Lihong Li",
+        "year": 2016,
+        "role": "序贯扩展",
+        "focus": "对照逐时价值递推与一步估计，观察多步权重如何使覆盖不足被放大。"
+      }
+    ],
+    "forecast": {
+      "question": "行为策略原来对两个动作的概率分别为 0.9 和 0.1。目标策略总选第二个动作。若把行为策略改成 (1,0)，再无限增加同类日志，能否用 IPW 确定目标价值？",
+      "answer": "不能。第二个动作没有支持；任意改变它的奖励分布都不会改变日志。原情形对第二个动作的权重为 10，新情形没有可观察的第二动作奖励。"
+    },
+    "project": "固定奖励模型，逐步减小目标动作的日志概率。比较直接回归、IPW 和双重稳健估计的误差与最大权重，在零支持时给出两套观测等价的奖励机制。"
+  },
+  "pkpd": {
+    "readings": [
+      {
+        "concept": "一室静脉输入、浓度与暴露",
+        "title": "Pharmacokinetics, Second Edition",
+        "url": "https://www.routledge.com/Pharmacokinetics-Second-Edition/Gibaldi-Perrier/p/book/9780824710422",
+        "authors": "Milo Gibaldi、Donald Perrier",
+        "year": 1982,
+        "role": "经典教材",
+        "focus": "从一室静脉注射例读出剂量、容积和清除率，检查质量守恒如何确定 AUC。"
+      },
+      {
+        "concept": "效应室与延迟响应",
+        "title": "Simultaneous modeling of pharmacokinetics and pharmacodynamics: Application to d-tubocurarine",
+        "url": "https://doi.org/10.1002/cpt1979253358",
+        "authors": "Lewis B. Sheiner 等",
+        "year": 1979,
+        "role": "经典 PK/PD 联合模型",
+        "focus": "对照血浆浓度、效应室浓度与测得的效应，观察加入效应室时需要哪些时间信息。"
+      },
+      {
+        "concept": "暴露—响应评价",
+        "title": "Exposure-Response Relationships — Study Design, Data Analysis, and Regulatory Applications",
+        "url": "https://www.fda.gov/media/71277/download",
+        "authors": "U.S. Food and Drug Administration",
+        "year": 2003,
+        "role": "研究设计指南",
+        "focus": "查阅暴露指标与响应指标的区分，把每次观测放入浓度、药效或临床结局的相应层级。"
+      }
+    ],
+    "forecast": {
+      "question": "在线性一室静脉给药模型中，清除率 CL 和剂量 D 固定，分布容积 V 加倍。预测初始浓度、半衰期和总暴露 AUC。",
+      "answer": "C₀=D/V 减半，消除率常数 CL/V 减半，半衰期加倍。AUC=D/CL 保持不变。推断依赖瞬时混合、线性清除与完整积分。"
+    },
+    "project": "在合成一室模型中调整 V、CL 和效应参数，找出 AUC 一样而峰浓度不同的两组参数。再比较加入晚期采样或响应观测各能区分什么。"
+  },
+  "probability": {
+    "readings": [
+      {
+        "concept": "从观测反推未知成功概率",
+        "title": "An Essay towards solving a Problem in the Doctrine of Chances",
+        "url": "https://bayes.wustl.edu/Manual/an.essay.pdf",
+        "authors": "Thomas Bayes（Richard Price 整理并通讯）",
+        "year": 1763,
+        "role": "早期逆概率问题",
+        "focus": "读二项试验问题，区分对未知概率的推断与已知概率时计算样本概率。"
+      },
+      {
+        "concept": "后验预测与层次条件化",
+        "title": "Bayesian Data Analysis, Third Edition",
+        "url": "https://sites.stat.columbia.edu/gelman/book/BDA3.pdf",
+        "authors": "Andrew Gelman 等",
+        "year": 2013,
+        "role": "现代系统化",
+        "focus": "对照前两章的条件化、二项例与预测分布，区分条件独立和积分掉未知参数后的边缘关系。"
+      }
+    ],
+    "forecast": {
+      "question": "两种硬币的正面概率为 0.8 与 0.2，先验各半。看到一次正面后，把同一条结果复制到数据库第二行。预测正确后验与误当独立重复时的后验。",
+      "answer": "只有一次实验，第一种硬币后验概率为 0.8。若把复制行当成第二次独立抛掷，错误后验为 0.8²/(0.8²+0.2²)=16/17。"
+    },
+    "project": "分别模拟独立抛掷和结果复制，比较对应似然所得后验预测与长期校准；记录相同数据表在两种采样机制下的差别。"
+  },
+  "reliability": {
+    "readings": [
+      {
+        "concept": "分裂保形回归与边缘覆盖",
+        "title": "Distribution-Free Predictive Inference for Regression",
+        "url": "https://arxiv.org/abs/1604.04173",
+        "authors": "Jing Lei、Max G’Sell、Alessandro Rinaldo、Ryan J. Tibshirani、Larry Wasserman",
+        "year": 2018,
+        "role": "经典回归方法",
+        "focus": "读 split conformal 的样本划分和秩校正，对照覆盖概率对哪些随机变量取平均。"
+      },
+      {
+        "concept": "条件覆盖的可实现边界",
+        "title": "The limits of distribution-free conditional predictive inference",
+        "url": "https://arxiv.org/abs/1903.04684",
+        "authors": "Rina Foygel Barber、Emmanuel J. Candès、Aaditya Ramdas、Ryan J. Tibshirani",
+        "year": 2021,
+        "role": "不可能性与放宽目标",
+        "focus": "比较逐点条件覆盖与受限集合条件覆盖，核对对分布及区间宽度的限制。"
+      }
+    ],
+    "forecast": {
+      "question": "分裂保形回归有 9 个校准样本，预测误差分数连续并可交换。按通常有限样本校正，目标覆盖率从 90% 提高到 95%，阈值会怎样变？",
+      "answer": "阈值秩为 ⌈(9+1)(1−α)⌉。90% 取第 9 个分数，95% 需取第 10 个；只有 9 项，采用保守约定时阈值为正无穷。样本数限制了可实现的非平凡覆盖分辨率。"
+    },
+    "project": "固定预测器，在独立校准集上构造区间，分别报告总体与稀有子群的覆盖和宽度。改变群体比例时重新核对可交换性条件。"
+  },
+  "representation": {
+    "readings": [
+      {
+        "concept": "最小平方逼近与主方向",
+        "title": "On lines and planes of closest fit to systems of points in space",
+        "url": "https://doi.org/10.1080/14786440109462720",
+        "authors": "Karl Pearson",
+        "year": 1901,
+        "role": "早期几何推导",
+        "focus": "看点到直线或平面的平方残差最小化如何选出主方向。"
+      },
+      {
+        "concept": "小特征值方向的预测价值",
+        "title": "A Note on the Use of Principal Components in Regression",
+        "url": "https://academic.oup.com/jrsssc/article/31/3/300/6985100",
+        "authors": "I. T. Jolliffe",
+        "year": 1982,
+        "role": "回归反例",
+        "focus": "查看低方差主成分在响应预测中仍可能重要的例子，与只按方差选维作对照。"
+      }
+    ],
+    "forecast": {
+      "question": "X=(U,V) 中 U 与 V 独立，方差分别为 100 和 1，标签恰为均值为零且正负等概率的 V 的符号。保留一个总体主成分后，最优分类正确率多少？",
+      "answer": "主成分是 U 方向，保留约 99.01% 方差。U 与标签独立，最佳分类正确率为 1/2。若先按方差标准化，特征值变成并列，方向也不再唯一。"
+    },
+    "project": "构造方差信号和标签信号可独立旋转的合成数据，比较 PCA 与监督投影在未见样本的重构误差和分类准确率。"
+  },
+  "rsi": {
+    "readings": [
+      {
+        "concept": "以语言反馈更新记忆",
+        "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+        "url": "https://arxiv.org/abs/2303.11366",
+        "authors": "Noah Shinn、Federico Cassano、Edward Berman、Ashwin Gopinath、Karthik Narasimhan、Shunyu Yao",
+        "year": 2023,
+        "role": "方法原文",
+        "focus": "跟随一次失败、反思文本和后续尝试，定位哪段状态被保存以及参数是否更新。"
+      },
+      {
+        "concept": "反复使用验证集的选择偏差",
+        "title": "Generalization in Adaptive Data Analysis and Holdout Reuse",
+        "url": "https://arxiv.org/abs/1506.02629",
+        "authors": "Cynthia Dwork、Vitaly Feldman、Moritz Hardt、Toniann Pitassi、Omer Reingold、Aaron Roth",
+        "year": 2015,
+        "role": "统计边界与修正",
+        "focus": "查找根据前轮分数决定下个模型时为何破坏普通留出评估的独立性，再比较作者的受控查询机制。"
+      }
+    ],
+    "forecast": {
+      "question": "一个工作流从 100 个真实成功率相同的候选版本中，挑出在小验证集上得分最高的版本。另取独立、同分布的新任务，预测其平均优势。",
+      "answer": "若各版本的总体成功率确实相同，选择步骤可抬高赢家在旧验证集上的得分；独立新任务上的期望优势为零。单次新评估仍有抽样波动。"
+    },
+    "project": "对同一任务族冻结外部评价集，比较无记忆、多轮语言反馈和等预算随机重试。记录每版修改的是上下文、搜索，还是模型参数。"
+  },
+  "sampling": {
+    "readings": [
+      {
+        "concept": "非对称提议与 MH 接受率",
+        "title": "Monte Carlo sampling methods using Markov chains and their applications",
+        "url": "https://www2.stat.duke.edu/~scs/Courses/Stat376/Papers/Basic/Hastings1970.pdf",
+        "authors": "W. K. Hastings",
+        "year": 1970,
+        "role": "经典算法推广",
+        "focus": "记录接受率中的反向提议项，检查拒绝时必须保留当前状态的原因。"
+      },
+      {
+        "concept": "重要性抽样的提议分布与权重风险",
+        "title": "Safe and Effective Importance Sampling",
+        "url": "https://doi.org/10.1080/01621459.2000.10473909",
+        "authors": "Art Owen、Yi Zhou",
+        "year": 2000,
+        "role": "方差控制的发展",
+        "focus": "查看混合提议与控制变量怎样改变重要性估计的方差；先核对目标积分的支持条件。"
+      }
+    ],
+    "forecast": {
+      "question": "目标分布在 {0,1} 上各半，提议分布对 1 的概率为 0。用普通重要性抽样估计目标均值，即使增加样本，观测能否提供 1 的贡献？",
+      "answer": "提议样本只会取 0。依赖重要性权重的求和无法采到目标在 1 的贡献 0.5；形式上的密度比也缺少所需支持。重复抽样不会解决这一点。"
+    },
+    "project": "先将提议的稀有事件概率从 0.1 逐步调小，记录估计方差和权重；再用相同计算预算运行不同提议尺度的 MH，比较边缘分布与自相关。"
+  },
+  "sequential-causal": {
+    "readings": [
+      {
+        "concept": "随时间变化的处理与 g 公式",
+        "title": "A new approach to causal inference in mortality studies with a sustained exposure period—application to control of the healthy worker survivor effect",
+        "url": "https://www.sciencedirect.com/science/article/pii/0270025586900886",
+        "authors": "James M. Robins",
+        "year": 1986,
+        "role": "早期纵向方法",
+        "focus": "从持续暴露和健康工人效应的问题追踪处理历史，核对何时需要对中间状态按策略重新积分。"
+      },
+      {
+        "concept": "时变混杂与边际结构模型",
+        "title": "Marginal Structural Models and Causal Inference in Epidemiology",
+        "url": "https://www.stat.ubc.ca/~john/papers/RobinsEpi2000.pdf",
+        "authors": "James M. Robins、Miguel A. Hernán、Babette Brumback",
+        "year": 2000,
+        "role": "加权估计发展",
+        "focus": "看累乘的处理权重怎样产生伪总体，识别其与 g 公式共同依赖的支持和可交换性条件。"
+      }
+    ],
+    "forecast": {
+      "question": "在某一具有正概率的既往历史 h 上，行为策略从未给过第二次行动 A₂=1。新策略只在 h 上改为 1，其他地方沿用旧策略。新策略价值中哪一项缺失？",
+      "answer": "两时点 g 公式会用到历史 h、A₂=1 条件下的结局均值。该格没有数据；新策略给它正权重时，其他历史上再多观测也不能非参数识别这项。"
+    },
+    "project": "用同一两时点系统模拟治疗影响中间变量且中间变量影响二次治疗，比较粗回归、g 公式和权重估计。再人为删除一个历史—行动格，推导可识别的策略集。"
+  },
+  "time-series": {
+    "readings": [
+      {
+        "concept": "AR 递推与多步预测",
+        "title": "Forecasting: Principles and Practice (3rd ed.) — ARIMA models",
+        "url": "https://otexts.com/fpp3/arima.html#autoregressive-models",
+        "authors": "Rob J. Hyndman、George Athanasopoulos",
+        "year": 2021,
+        "role": "作者教材",
+        "focus": "找出 AR 系数、创新方差与预测区间间的关系，区分观测创新和估计参数的不确定性。"
+      },
+      {
+        "concept": "部分观测的递推预测",
+        "title": "A New Approach to Linear Filtering and Prediction Problems",
+        "url": "https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf",
+        "authors": "R. E. Kalman",
+        "year": 1960,
+        "role": "经典状态空间框架",
+        "focus": "把可直接观测的 AR 状态与单独设置观测方程的隐状态比较，追踪新观测何时更新状态估计。"
+      },
+      {
+        "concept": "模型输入与训练时输入的差别",
+        "title": "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks",
+        "url": "https://arxiv.org/abs/1506.03099",
+        "authors": "Samy Bengio、Oriol Vinyals、Navdeep Jaitly、Noam Shazeer",
+        "year": 2015,
+        "role": "序列模型训练发展",
+        "focus": "辨别训练阶段用真实前缀与模型前缀的两种输入分布；评价多步性能还需单独设计留出时序。"
+      }
+    ],
+    "forecast": {
+      "question": "零截距 AR(1) 的系数为 −0.5，当前 xₜ=2，创新独立、均值 0、方差 1。预测下一步及下两步的均值，并比较两步与一步预测方差。",
+      "answer": "一步与两步均值分别为 −1、0.5。一步误差是下一期创新，方差为 1；两步误差为 −0.5εₜ₊₁+εₜ₊₂，方差为 1.25。"
+    },
+    "project": "在同一时间切点比较始终输入真值的一步滚动评价和固定起点自由递推的多步评价。分别画误差随预测时距的变化，并记录是否用到未来数据。"
+  },
+  "vae-gan": {
+    "readings": [
+      {
+        "concept": "潜变量后验、ELBO 和重参数化",
+        "title": "Auto-Encoding Variational Bayes",
+        "url": "https://arxiv.org/abs/1312.6114",
+        "authors": "Diederik P. Kingma、Max Welling",
+        "year": 2014,
+        "role": "VAE 方法原文",
+        "focus": "逐项读重构项、先验 KL 和可微采样，核对被积分的是哪个分布。"
+      },
+      {
+        "concept": "判别器与生成器博弈",
+        "title": "Generative Adversarial Nets",
+        "url": "https://papers.neurips.cc/paper/2014/file/5ca3e9b122f61f8f06494c97b1afccf3-Paper.pdf",
+        "authors": "Ian J. Goodfellow 等",
+        "year": 2014,
+        "role": "GAN 方法原文",
+        "focus": "读 Proposition 1 的最优判别器与随后的分布目标，检查其对理想化容量和优化的要求。"
+      },
+      {
+        "concept": "改变分布距离与训练信号",
+        "title": "Wasserstein GAN",
+        "url": "https://arxiv.org/abs/1701.07875",
+        "authors": "Martin Arjovsky、Soumith Chintala、Léon Bottou",
+        "year": 2017,
+        "role": "对抗目标的后续发展",
+        "focus": "从支持不重合的例子比较分布距离，核对 critic 的 Lipschitz 条件。"
+      }
+    ],
+    "forecast": {
+      "question": "VAE 中令 q(z|x) 恰等于模型后验 p(z|x)。GAN 中如果生成分布和数据分布相同，在二者共同支持上最优判别器输出什么？分别给出可检验数值。",
+      "answer": "VAE 的 log p(x) 与 ELBO 之差为 KL(q||p)=0。原始等权 GAN 的最优判别器为 p_data/(p_data+p_g)=1/2。它们分别是上下界贴合与两类样本不可区分的结论。"
+    },
+    "project": "在可枚举或高斯的玩具分布上，用真后验核对 ELBO 差，再用已知两类密度算最优判别器。分别改变后验近似和生成分布支持，记录两种诊断量怎样变化。"
+  },
+  "virtual-cell": {
+    "readings": [
+      {
+        "concept": "遗传扰动和单细胞读出",
+        "title": "Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5181115/",
+        "authors": "Atray Dixit 等",
+        "year": 2016,
+        "role": "早期测量方法之一",
+        "focus": "看扰动标签与细胞转录本如何共同构成一个测量记录，分清实验单元与基因特征。"
+      },
+      {
+        "concept": "从已有细胞条件预测扰动响应",
+        "title": "scGen predicts single-cell perturbation responses",
+        "url": "https://www.nature.com/articles/s41592-019-0494-8",
+        "authors": "Mohammad Lotfollahi, F. Alexander Wolf, Fabian J. Theis",
+        "year": 2019,
+        "role": "预测方法原文",
+        "focus": "跟踪训练条件、潜空间位移和测试条件，逐项核对作者比较的终点分布。"
+      },
+      {
+        "concept": "谱系观测连接状态与命运",
+        "title": "Lineage tracing on transcriptional landscapes links state to fate during differentiation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7608074/",
+        "authors": "Caleb Weinreb 等",
+        "year": 2020,
+        "role": "增加独立观测",
+        "focus": "查看谱系条码怎样连接亲缘细胞与未来命运，并区分谱系关系和对同一细胞反复测序。"
+      }
+    ],
+    "forecast": {
+      "question": "初始两种细胞状态各半，终点存活细胞中第二态占 2/3。若无状态转换，第一态存活率 1/2、第二态存活率 1，预测终点比例与总数。",
+      "answer": "幸存者占初始总数的 3/4，第二态占幸存者的 (1/2)/(3/4)=2/3。若全部存活且第一态的 1/3 转为第二态，终点比例也为 2/3，但总数守恒。该对照假定无增殖和相同检测率。"
+    },
+    "project": "构造终点组成完全相同的状态转换模型与选择存活模型，先只用组成评价，再分别加入总细胞数或谱系观测，检验哪个观测能区分二者。"
+  }
+}

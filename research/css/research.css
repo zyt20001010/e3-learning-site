@@ -160,3 +160,18 @@ details{border:1px solid var(--line);padding:12px 15px;border-radius:6px;backgro
   .study-guide-index > li { grid-template-columns: 3.6rem minmax(0, 1fr); }
   .day-one-lab canvas { height: 204px; }
 }
+
+.curriculum-modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 18px; align-items: start; }
+.curriculum-modules details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.curriculum-modules summary, .curriculum-readings strong { font-weight: 650; }
+.curriculum-readings li { margin: 0 0 1em; }
+.curriculum-readings p { margin: .25em 0; }
+.curriculum-filters { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
+.curriculum-filters select, .competency-select select { max-width: 100%; }
+.curriculum-dimensions { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 20px; margin: 24px 0; }
+.curriculum-dimensions dt { color: var(--ink); font-weight: 650; }
+.curriculum-dimensions dd { margin: 0; }
+@media (max-width: 480px) {
+  .curriculum-dimensions { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .curriculum-dimensions dd { margin-bottom: 8px; }
+}

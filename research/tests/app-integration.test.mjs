@@ -83,6 +83,23 @@ test('direct point entry, reading depths, edits and navigation preserve existing
     assert(html().includes('#route/1?section=day-one-update'));
     await navigate('#tree/E');
     assert(html().includes('相关专题算例'));
+    await navigate('#curriculum'); assert(html().includes('十二项长期能力'));
+    for(const id of ['101','102','201','202','203','204','301','302','303','304','401','402','501','601']){
+      await navigate('#syllabus/'+id); assert(html().includes('href="#seminar/'+id+'"'));
+      await navigate('#seminar/'+id); assert(html().includes('核对答案') && html().includes('data-tex='));
+    }
+    await navigate('#intake/mhc'); assert(html().includes('课堂算例') && html().includes('核对答案'));
+    await navigate('#library?q=Hochreiter'); assert(html().includes('Flat Minima'));
+    await navigate('#lesson/attention'); assert(html().includes('先预测，再核对'));
+    await navigate('#audit?course=302'); assert(html().includes('逐项覆盖清单') && html().includes('第 1 /'));
+    await navigate('#concept/residual-connection'); assert(html().includes('#seminar/301') && html().includes('知识档案'));
+    await fire('change',{dataset:{competency:'atom-residual-connection'},value:'L2'});
+    const assessed=state(); assert.equal(assessed.answers['level-atom-residual-connection'].selected,2);
+    await navigate('#standards'); assert(html().includes('我的掌握记录') && html().includes('残差连接'));
+    await navigate('#concept/residual-connection'); assert(html().includes('value="L2" selected'));
+    await fire('change',{dataset:{competency:'atom-residual-connection'},value:''});
+    await navigate('#standards'); assert(!html().includes('我的掌握记录'));
+    await navigate('#knowledge?q=CS+312'); assert(html().includes('#intake/cs312'));
     assert.equal(map.get('yanting-execution-e3-v1'),'original E3 sentinel');
     assert.equal(state().depth,'B','atom depth selection leaves the legacy course preference intact');
   }finally{for(const [key,descriptor] of Object.entries(saved)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}

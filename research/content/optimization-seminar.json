@@ -1,0 +1,107 @@
+{
+  "id": "optimization-stability",
+  "title": "损失地形与优化稳定性",
+  "subtitle": "E3 302 专题课。配合 Stanford CS 312（2026 秋）10 月 15 日第六讲 Loss Landscapes Part 2: Edge of Stability 阅读。下面的中文讲义、三组 R 实验与自测由 E3 编写。",
+  "courseId": "E3 302",
+  "resources": [
+    {"label": "Stanford CS 312 课程日历", "url": "https://deep-learning-alchemy.github.io/"},
+    {"label": "第六讲原版幻灯片（PDF）", "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_06.pdf"},
+    {"label": "第六讲可编辑课件（PPTX）", "url": "https://deep-learning-alchemy.github.io/assets/slides/lecture_06.pptx"},
+    {"label": "Optimization 2 · Assignment 3（PDF）", "url": "https://deep-learning-alchemy.github.io/assets/assignments/a3_optimization2.pdf"},
+    {"label": "作业代码（a3_release）", "url": "https://github.com/deep-learning-alchemy/assignments/tree/a3_release"},
+    {"label": "Optimization 2 · 原课预测测验", "url": "https://deep-learning-alchemy.github.io/quiz-optimization-2.html"},
+    {"label": "原课测验讲评（PDF）", "url": "https://deep-learning-alchemy.github.io/assets/quizzes/optimization2_answer_slides.pdf"}
+  ],
+  "sections": [
+    {
+      "id": "prerequisites", "title": "前置知识", "paragraphs": [
+        "先把三个量分清。训练损失衡量当前参数在训练样本上的误差；梯度指出一阶变化最快的方向；Hessian 记录梯度怎样随参数移动而改变。本文的尖锐度 S 取训练损失 Hessian 的最大特征值，使用给定参数坐标和欧氏距离。",
+        "预备计算：对 L(x)=2x² 求导。在 x=1 处，梯度为 4，二阶导数也为 4。将步长取 0.4，一步更新得到 x=−0.6。往下读时，把这个会变号的例子当作检验直觉的参照。"
+      ],
+      "links": [{"label":"复习梯度与链式法则","url":"#lesson/backprop"},{"label":"复习二次型与特征分解","url":"#lesson/linear-algebra"}]
+    },
+    {
+      "id": "motivation", "title": "从一次看似走过头的更新开始", "paragraphs": [
+        "同一个初值、同一个梯度，把步长从 0.4 改成 0.6，下一步都越过了谷底。前者离谷底更近，后者离谷底更远。能否训练下去取决于每次越过以后偏差是缩小还是放大。",
+        "到了神经网络，最陡方向和曲率还会随参数移动。观察者有两个不同的任务：预测下一段训练是否振荡，以及判断最终模型在新样本上的误差。前一个任务可从步长与局部曲率推导，后一个任务还要考察预测函数和数据分布。"
+      ]
+    },
+    {
+      "id": "slides", "title": "中文讲义提要", "paragraphs": [
+        "第一张 · 在谷底任选一个单位方向，小步移动，损失上升量约等于该方向曲率乘上位移平方的一半。沿所有方向找最大的值，得到用 Hessian 刻画的局部尖锐度。早期平坦极小值研究还关心可容忍误差的整片区域有多大。",
+        "第二张 · 固定二次曲率 λ 时，每次更新将该方向偏差乘上 1−ηλ。乘数在 −1 与 0 之间，轨迹左右交替并收缩；达到 −1，轨迹等幅来回；小于 −1，轨迹振幅增长。",
+        "第三张 · 训练神经网络时，记录最大特征值随步数的变化，画出参考线 2/η，再把同一段的训练损失放在时间轴上。曲率上升、阈值附近持续振荡、短时损失上冲分别是三个可检验的观测。",
+        "第四张 · 保持整个预测函数不变，重新缩放两层参数就能改变尖锐度。比较泛化时，先锁定坐标与扰动的定义，再用独立样本评价预测误差。"
+      ]
+    },
+    {
+      "id": "lecture", "title": "课堂推演 · 从一道手算题到参数对称性", "paragraphs": [
+        "先沿着二次谷底走四步。从 x₀=1 出发，步长 0.4 时，依次到达 −0.6、0.36、−0.216 和 0.1296。虽然每一步换边，损失 L=2x² 仍逐步下降。步长 0.6 时，第一步到 −1.4，第二步到 1.96。此时每一步都放大上一轮的偏差。",
+        "现在画一条两层线性网络的路径。输入先乘 a，再乘 b，于是 f(x)=abx。把参数 (1,1) 改成 (10,0.1)，对所有输入的预测都相同。在训练样本 (1,1) 上，两者同样达到零训练误差。",
+        "扰动坐标时却出现了差异。在 (1,1) 处只让 b 增加 0.01，预测从 1 变成 1.01；在 (10,0.1) 处做同样改动，预测从 1 变成 1.1。权重空间里相同的位移对应了不同的函数变化。这解释了一个模型为何能在预测完全一致的条件下拥有不同的尖锐度。"
+      ]
+    },
+    {
+      "id": "foundations", "title": "数学推导 · 局部曲率、稳定阈值与参数缩放", "paragraphs": [
+        "设经验损失 L 在所考察参数的邻域二阶连续可微。泰勒公式包括梯度项；只有在驻点处该项才消失。对单位向量的二次型取最大值，由实对称 Hessian 的谱分解得到最大特征值。球内最坏增量的二阶近似在局部极小点成立，并依赖球所用的范数。",
+        "对固定正定二次目标，写 dₜ=θₜ−θ*，再把 dₜ 投影到 Hessian 的每个特征方向上。各标量系数都乘以 1−ηλᵢ，因此从任意初值收敛的条件为所有乘子的绝对值小于 1。若存在零特征值，对应方向会保留初值。对曲率变化的非二次目标，把某一步的 S 代入阈值只能作局部诊断。",
+        "对两层参数的训练损失求导，梯度为 (ab−1)(b,a)。到达 ab=1 后，对应 Hessian 为一个向量与自身的外积，非零特征值等于它的迹。取 (a,b)=(c,1/c) 即得下式。用测试输入的任意分布评价，所有这些参数仍给出相同的预测风险。",
+        "SAM 把训练对象改为参数邻域里的最坏损失。ρ 很小且当前梯度非零时，先将内层损失作一阶近似，在欧氏球上最大化线性函数，再在扰动后的点计算用于下降的梯度。驻点处这一阶近似不给出扰动方向，曲率会在二阶项中出现。"
+      ],
+      "equations": [
+        {"tex":"L(\\theta+\\delta)=L(\\theta)+\\nabla L(\\theta)^\\top\\delta+\\tfrac12\\delta^\\top H(\\theta)\\delta+o(\\lVert\\delta\\rVert_2^2)","explanation":"H=∇²L 是当前点的 Hessian。固定方向 v、令 δ=tv 后，vᵀHv 给出沿该方向的二阶导数。"},
+        {"tex":"\\max_{\\lVert v\\rVert_2=1}v^\\top H v=\\lambda_{\\max}(H),\\qquad \\max_{\\lVert\\delta\\rVert_2\\le\\rho}\\{L(\\theta_*+\\delta)-L(\\theta_*)\\}=\\tfrac12\\rho^2\\lambda_{\\max}(H(\\theta_*))+o(\\rho^2)","explanation":"第二个等式假设 θ* 为二阶连续可微的局部极小点；当半径趋近于零时，余项除以 ρ² 后趋于零。"},
+        {"tex":"d_{t+1}=(I-\\eta H)d_t,\\qquad v_i^\\top d_{t+1}=(1-\\eta\\lambda_i)v_i^\\top d_t,\\qquad 0<\\eta<2/\\lambda_{\\max}(H)","explanation":"最后一个不等式是固定正定二次损失的精确收敛区间。等号处，只要初值有最大特征方向分量，就会留下等幅振荡。"},
+        {"tex":"L(a,b)=\\tfrac12(ab-1)^2,\\quad H\\big|_{ab=1}=\\begin{pmatrix}b^2&ab\\\\ab&a^2\\end{pmatrix},\\quad S(c,1/c)=c^2+c^{-2}","explanation":"相同函数的最大曲率可任意增大。参数范数、扰动尺度和坐标会影响观察到的平坦性。"},
+        {"tex":"\\min_\\theta\\max_{\\lVert\\epsilon\\rVert_2\\le\\rho} L(\\theta+\\epsilon),\\qquad \\widehat\\epsilon=\\rho\\,\\frac{\\nabla L(\\theta)}{\\lVert\\nabla L(\\theta)\\rVert_2}","explanation":"右式解的是一阶近似的内层问题。它说明欧氏 SAM 的常用扰动从哪里来；实际训练可另外使用权重衰减等正则项。"}
+      ]
+    },
+    {
+      "id":"papers","title":"平坦极小值 · 逐知识点阅读原文","paragraphs":["读下面五项工作时，分别记录作者使用的扰动空间、衡量的量、对照对象和证据形式。同一个“平坦”在不同文章中可能对应低误差区域、局部曲率或邻域内的最坏损失。"],
+      "papers":[
+        {"concept":"低误差区域与权重精度","role":"早期技术报告","authors":"Sepp Hochreiter、Jürgen Schmidhuber","year":1994,"title":"Flat Minimum Search Finds Simple Nets","url":"https://people.idsia.ch/~juergen/FKI-200-94ocr.pdf","reading":"读报告 FKI-200-94 的摘要和方法。找出作者怎样以权重可以被扰动的范围，构造寻找低复杂度网络的准则。"},
+        {"concept":"平坦极小值与描述长度","role":"经典理论与算法","authors":"Sepp Hochreiter、Jürgen Schmidhuber","year":1997,"title":"Flat Minima","url":"https://ml.jku.at/publications/older/3304.pdf","reading":"跟随作者从误差近似不变的连通区域到网络描述长度的论证，列出贝叶斯模型和编码方式的作用。把此处的区域概念与单点 Hessian 指标对照。"},
+        {"concept":"批大小、尖锐度与泛化差距","role":"经验比较","authors":"Nitish Shirish Keskar 等","year":2017,"title":"On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima","url":"https://openreview.net/pdf?id=H1oyRlYgg","reading":"在实验中逐项核对大、小批次的训练设置和作者定义的有限邻域尖锐度，再检查验证表现。作者报告的关联限定在其所考察的模型与训练规程。"},
+        {"concept":"保持函数的重参数化","role":"理论反例","authors":"Laurent Dinh、Razvan Pascanu、Samy Bengio、Yoshua Bengio","year":2017,"title":"Sharp Minima Can Generalize For Deep Nets","url":"https://proceedings.mlr.press/v70/dinh17b.html","reading":"读正齐次 ReLU 网络的尺度变换，逐层验证缩放后同一输入得到同一输出，再看 Hessian 如何变化。课堂里的两层线性模型保留了这一反例的乘积结构。"},
+        {"concept":"邻域最坏损失与 SAM","role":"训练算法","authors":"Pierre Foret、Ariel Kleiner、Hossein Mobahi、Behnam Neyshabur","year":2021,"title":"Sharpness-Aware Minimization for Efficiently Improving Generalization","url":"https://openreview.net/pdf?id=6Tm1mposlrM","reading":"对照目标函数与 Algorithm 1，标出第一次求导产生扰动、第二次求导更新参数的位置，并区分精确内层最优值和采用的近似。"}
+      ],
+      "links":[{"label":"SAM 作者代码","url":"https://github.com/google-research/sam"}]
+    },
+    {
+      "id":"evolution","title":"从渐进尖锐化到中心流","paragraphs":["固定二次模型给出了能手算的阈值。把曲率沿训练轨迹测出来，才能发现真实网络会进入怎样的区间。随后需要解释越过阈值后曲率为何会回落，以及能否预测多次振荡的平均运动。"],
+      "papers":[
+        {"concept":"梯度噪声、曲率与稳定转折","role":"前期观测与分析","authors":"Stanisław Jastrzębski 等","year":2020,"title":"The Break-Even Point on Optimization Trajectories of Deep Neural Networks","url":"https://openreview.net/pdf?id=r1g87C4KwB","reading":"看作者如何把批大小与学习率放进同一分析，考察训练早期的曲率与梯度噪声。这里的随机梯度设置提供了理解后续全批量实验的背景。"},
+        {"concept":"渐进尖锐化与稳定性边缘","role":"实验现象","authors":"Jeremy M. Cohen、Simran Kaur、Yuanzhi Li、J. Zico Kolter、Ameet Talwalkar","year":2021,"title":"Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability","url":"https://arxiv.org/abs/2103.00065","reading":"分开读第 3 节的两个阶段。前段最大特征值逐渐升高；在部分全批量实验中，后段围绕 2/η 波动，损失短时可上升。图 6 中途调低步长，可用来检验阈值是否随之移动。"},
+        {"concept":"振荡引起的自稳定","role":"机制模型与有条件的理论结果","authors":"Alex Damian、Eshaan Nichani、Jason D. Lee","year":2023,"title":"Self-Stabilization: The Implicit Bias of Gradient Descent at the Edge of Stability","url":"https://arxiv.org/abs/2209.15594","reading":"跟踪损失的三阶展开：沿最陡方向的振荡会产生与振幅平方有关的慢漂移，在文中条件下把轨迹推向曲率较低的区域。对照文中的谱与平滑性假设，再看实验中的曲率回落。"},
+        {"concept":"时间平均轨迹与中心流","role":"连续时间建模","authors":"Jeremy M. Cohen、Alex Damian、Ameet Talwalkar、J. Zico Kolter、Jason D. Lee","year":2025,"title":"Understanding Optimization in Deep Learning with Central Flows","url":"https://arxiv.org/abs/2410.24206","reading":"从论文的全批量梯度下降开始，看方程如何利用快速振荡的影响预测慢轨迹。作者在 2024 年公开预印本、2025 年发表于 ICLR；检验对象是平滑后的运动，扩展到 RMSProp 时方程也会改变。"}
+      ],
+      "links":[{"label":"稳定性边缘的原论文代码","url":"https://github.com/locuslab/edge-of-stability"},{"label":"中心流作者演示与代码入口","url":"https://centralflows.github.io/"}]
+    },
+    {
+      "id":"experiments","title":"实验室 · 在看输出前写下预测","paragraphs":[
+        "实验一固定 L(x)=2x² 与初值 1，只变步长 0.4、0.5、0.6。先写出四步之后 x 的符号和幅度，再执行脚本。在 R 4.4.1 中第四步分别得到 0.1296、1、3.8416，与精确递推一致。",
+        "实验二固定训练样本 (1,1) 和预测函数，只变相邻两层的比例 c。将 c 从 1 调为 2、10 后，训练损失始终为零，最大特征值依次为 2、4.25、100.01。脚本还在五个输入上检查输出；对所有输入的等价性来自代数恒等式 ab=1。",
+        "实验三使用二维目标 L(x,y)=(xy)²/2+0.04(y−3)²/2。令 η=0.5、y₀=1.9。x 的更新倍率为 1−ηy²，而 y 的更新多出 −ηyx² 项：y 为正时，横向振幅越大，对 y 的向下推力越大。这一可直接计算的反馈解释曲率怎样回落。横向曲率 y² 与整个 Hessian 的最大特征值需分别计算。",
+        "先预测 x₀=0.08 与 x₀=0 两条轨迹哪一条会出现横向振荡。运行后，第一条的最大特征值在第 14 步为 4.587，在第 24 步回到 3.213；对照始终 x=0，第 24 步最大特征值为 5.395，损失仍逐步下降。精确落在不变子空间的轨迹不会激发不稳定方向。",
+        "复算方式：安装 R 后下载下面的脚本，在文件所在目录运行 Rscript --vanilla optimization-stability.R。三组实验均使用确定性初值，只调用 base R。终端打印数据和 R 版本，并检查数值预测。各组结果只验证本课的解析算例；Stanford 原作业另有语言模型、训练数据与算力要求。"
+      ],
+      "links":[{"label":"三组可运行实验（R 源码）","url":"examples/optimization-stability.R"}]
+    },
+    {
+      "id":"quiz","title":"自测 · 推导、辨析与预测","paragraphs":["先独立写下判断和依据，再展开答案。数值题保留足够的中间步骤，以便追溯预测偏差。"],
+      "quiz":[
+        {"question":"对正定二次损失，某个特征值为 4，取 η=0.49。若初始偏差完全落在该方向，预测两步后的相对偏差和相对损失。","answer":"单步倍率为 1−0.49×4=−0.96。两步后偏差是初值的 0.9216 倍，方向与初值相同。二次损失按偏差平方缩放，两步后是初损失的 0.84934656 倍。"},
+        {"question":"将两层线性模型的 (a,b) 从 (1,1) 改成 (4,1/4)。先算最大曲率，再预测任意固定测试集上损失的变化。","answer":"最大曲率由 2 变为 16+1/16=16.0625。新旧乘积都为 1，每个测试样本的预测相同，所以使用同一逐样本损失时测试误差也相同。"},
+        {"question":"在二维实验中只把 x₀ 改为 0，其他参数不动。即使观测到 S>4，预测下一步 x 以及横向失稳出现的可能性。","answer":"x 的更新是乘法，0 乘任何倍率仍是 0。确定性精确轨迹始终留在 x=0；横向的小偏离却可能被放大。局部方向不稳定与当前轨迹是否在该方向有分量，需要分别判断。"},
+        {"question":"看到训练损失连续两步上升，能否据此判断已进入稳定性边缘？请给出下一组应记录的量。","answer":"两步损失不足以定位这一机制。固定全批量更新、步长和参数化，沿足够长轨迹同步记录最大特征值、2/η 与损失。再从同一检查点调低步长并保留原步长对照，考察尖锐度会否随新阈值变化。"}
+      ]
+    },
+    {
+      "id":"insights","title":"科研训练 · 设计能够区分解释的观测","paragraphs":[
+        "要检验训练为何越过局部阈值，先保留同一检查点，分别延续原步长与降低步长的全批量训练。预先标明曲率计算使用的样本、步长、记录间隔和时间窗。预测曲率的移动方向、短时损失变化以及平均趋势；若只看最终损失，两种动力学往往难以区分。",
+        "要检验尖锐度能否预测泛化，先在同一预测函数上做参数缩放，作为预测完全等价的对照。再在相同参数化和训练预算下比较多个独立训练结果，用预留数据估计泛化误差。若某个指标连第一个对照都会大幅变化，解释它的统计关联时就要明确坐标和扰动尺度。",
+        "完成本课的可检查产物是一页实验笔记：保留运行前的数值预测、实际输出、出错的一步，以及一次只改变一个条件的后续预测。原课的外推练习可以用来进一步检验从二次算例迁移到语言模型的边界。"
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 import {STORAGE_KEY,IMPORT_BACKUP_KEY,emptyProgress,emptyRecord,loadProgress,saveProgress,parseBackup,exportBackup,importProgress,selfChecked} from './progress.js';
 import {LABS,renderLab,activateLabs} from './labs.js';
-import {createKnowledgeBase} from './knowledge.js?v=20261126-guides';
+import {createKnowledgeBase} from './knowledge.js?v=20261130-curriculum';
+import {createCurriculum} from './curriculum.js?v=20261130-curriculum';
 import {activateDayOneLabs} from './day-one.js?v=20261126-guides';
-import {createStudyGuides} from './study-guide.js?v=20261126-guides';
+import {createStudyGuides} from './study-guide.js?v=20261130-curriculum';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p=s=>'<p>'+esc(s)+'</p>';
@@ -14,7 +15,7 @@ const safeURL=url=>{try{const u=new URL(url,location.href);return ['https:','htt
 const external=(url,label)=>'<a href="'+esc(safeURL(url))+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
 const sectionTitle=s=>s.title.replace(/^L[0-8]\s*[·:：.-]\s*/,'');
 const labels={eli5:'直觉',example:'手算',definition:'定义',derivation:'推导',code:'代码运行',interactive:'交互实验',literature:'来源核验',audit:'质量复核'};
-let data,byId,sourceMap,questions,knowledge,studyGuides,renderToken=0,noticeTimer,importText='',priority='all';
+let data,byId,sourceMap,questions,knowledge,studyGuides,curriculum,renderToken=0,noticeTimer,importText='',priority='all';
 const lessonCache=new Map(),guideCodeCache=new Map();
 let cleanupDayOneLabs=()=>{};
 let storage,writable=true,state=emptyProgress();
@@ -26,6 +27,8 @@ function persist(){
   if(!writable)return;
   try{state=saveProgress(storage,state);}catch{writable=false;storageError('学习记录暂时无法保存（浏览器容量或权限）。请立即导出备份；现有记录未被清空。');}
 }
+// Choice index 6 explicitly clears a six-level self-assessment and survives backup merging.
+function mapLevelChoice(value){return value===''?6:/^L[0-5]$/.test(value)?Number(value.slice(1)):null;}
 function record(id){return state.records[id]??=emptyRecord();}
 function ready(n){return Boolean(n?.status.eli5&&n.status.example&&n.status.definition);}
 function availableAt(n,depth){return ready(n)&&(depth==='A'||depth==='B'&&n.status.derivation&&n.status.code||depth==='C'&&n.extension?.status==='ready');}
@@ -44,7 +47,7 @@ function readingDepth(){
   return state.depth;
 }
 function renderSidebar(){
-  const [view,id]=(location.hash.slice(1)||'home').split('?')[0].split('/');
+  const [view,id]=(location.hash.slice(1)||'curriculum').split('?')[0].split('/');
   $('#sidebar-curriculum').innerHTML=knowledge.sidebar(view,id);
   $('.depth-switch').hidden=!['concept','lesson'].includes(view);
   document.querySelectorAll('[data-depth]').forEach(b=>{
@@ -124,9 +127,14 @@ async function lesson(id){
   if(!ready(n))return head+'<div class="notice-box">'+p('这个节点目前只有目录，没有可验收的课程正文。课程进度不会因打开此页而增加。')+'</div>'+list(n.catalogTopics?.length?n.catalogTopics:n.extension.topics)+
     (n.related.length?'<h2>本模块已有课程</h2><ul class="course-list">'+n.related.map(x=>byId.get(x)).filter(ready).map(courseRow).join('')+'</ul>':'')+noteEditor(n);
   const layerMessage=state.depth==='C'?'<div class="notice-box">'+p(n.extension.status==='ready'?'本课已提供限定条件下的理论扩展。':'C 层的完整理论内容尚未完成。以下保留已经写成的 A/B 内容，末尾列出需要继续证明和阅读的部分；C 层自评暂不开放。')+'</div>':state.depth==='A'?'<p class="small muted">当前显示科研必知内容。切换 B 层可展开关键推导与最小复现代码。</p>':'';
-  const toc='<aside class="lesson-toc" aria-label="课程目录"><strong class="toc-title">本课目录</strong>'+sections.map(s=>link('#lesson/'+id+'?section='+s.id,s.id+' '+sectionTitle(s))).join('')+(n.status.interactive?link('#lesson/'+id+'?section=experiment','交互实验'):'')+link('#lesson/'+id+'?section=questions','自测与笔记')+link('#lesson/'+id+'?section=references','原始来源')+'</aside>';
+  const toc='<aside class="lesson-toc" aria-label="课程目录"><strong class="toc-title">本课目录</strong>'+sections.map(s=>link('#lesson/'+id+'?section='+s.id,s.id+' '+sectionTitle(s))).join('')+(n.status.interactive?link('#lesson/'+id+'?section=experiment','交互实验'):'')+link('#lesson/'+id+'?section=questions','自测与笔记')+link('#lesson/'+id+'?section=reading-guide','按知识点读原文')+link('#lesson/'+id+'?section=references','参考资料')+'</aside>';
   const extension=state.depth==='C'?'<section class="lesson-section" id="theory"><h2>C 层理论扩展</h2>'+badge(n.extension.status==='ready'?'已有内容':'待撰写与核验','planned')+list(n.extension.topics)+'</section>':'';
-  const body=layerMessage+sections.map(sectionHTML).join('')+(n.status.interactive?renderLab(n.lab||id):'')+extension
+  const firstFormula=n.sections.flatMap(s=>s.equations||[])[0];
+  const slide='<details class="rule-box"><summary>本课讲义提要</summary>'+p(n.summary)
+    +(firstFormula?'<div class="equation"><div data-tex="'+esc(firstFormula.tex)+'"></div>'+p(firstFormula.explanation)+'</div>':'')
+    +link('#lesson/'+id+'?section=L4&depth=B','打开关键推导')+' · '+link('#lesson/'+id+'?section=L7&depth=B','打开可复现实验')+'</details>';
+  const body=slide+layerMessage+sections.map(sectionHTML).join('')+(n.status.interactive?renderLab(n.lab||id):'')+extension
+    +'<div id="reading-guide">'+curriculum.lessonGuide(id)+'</div>'
     +'<section id="questions" class="lesson-section"><h2>自测与能力自评</h2>'+n.questions.filter(q=>state.depth!=='A'||q.depth==='A').map(q=>renderQuiz(q)).join('')
     +'<p class="small muted">三个检查项按深度独立保存。勾选表示本人完成复算与解释，不代表平台独立认证。</p><div class="progress-controls">'+[['read','已阅读并理解'],['compute','能独立复算'],['explain','能解释条件与失败']].map(([k,label])=>'<label><input type="checkbox" data-check="'+k+'" data-node="'+id+'"'+(r.checks[state.depth][k]?' checked':'')+(!canCheck?' disabled':'')+'> '+label+'</label>').join('')+'</div>'+noteEditor(n)+'</section>'
     +'<section class="lesson-section" id="references"><h2>参考来源与核验范围</h2>'+references(n.references)+'</section>'
@@ -218,17 +226,24 @@ function math(){
 }
 async function render({keepScroll=false}={}){
   if(!data)return;
-  const token=++renderToken,hash=location.hash.slice(1)||'home',parts=hash.split('?'),[view,id]=parts[0].split('/'),params=new URLSearchParams(parts[1]||'');
+  const token=++renderToken,hash=location.hash.slice(1)||'curriculum',parts=hash.split('?'),[view,id]=parts[0].split('/'),params=new URLSearchParams(parts[1]||'');
   if(view==='lesson'&&['A','B','C'].includes(params.get('depth'))){
     if(state.depth!==params.get('depth')){state.depth=params.get('depth');persist();}
     params.delete('depth');history.replaceState(null,'','#'+parts[0]+(params.size?'?'+params.toString():''));
   }
-  document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('active',a.dataset.nav===view||(view==='lesson'&&a.dataset.nav==='tree')||(view==='concept'&&a.dataset.nav==='knowledge')||(view==='notebook'&&a.dataset.nav==='review'));if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('active',a.dataset.nav===view||(view==='seminar'&&a.dataset.nav==='syllabus')||(['audit','standards','intake'].includes(view)&&a.dataset.nav==='curriculum')||(view==='lesson'&&a.dataset.nav==='tree')||(view==='concept'&&a.dataset.nav==='knowledge')||(view==='notebook'&&a.dataset.nav==='review'));if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   renderSidebar();
   const activePriority=params.get('priority');if(['all','P0','P1','P2'].includes(activePriority))$('#priority').value=activePriority;
   let html;
   try{
     if(view==='home')html=knowledge.home();
+    else if(view==='curriculum')html=curriculum.overview();
+    else if(view==='syllabus')html=curriculum.syllabus(id);
+    else if(view==='seminar')html=curriculum.seminar(id);
+    else if(view==='standards')html=curriculum.standards();
+    else if(view==='intake')html=curriculum.intake(id);
+    else if(view==='library')html=curriculum.libraryPage(params);
+    else if(view==='audit')html=curriculum.audit(params);
     else if(view==='knowledge')html=knowledge.browse(params);
     else if(view==='concept')html=await knowledge.concept(id,readingDepth());
     else if(view==='mechanisms'||view==='problems')html=knowledge.collection(view,id);
@@ -242,8 +257,8 @@ async function render({keepScroll=false}={}){
     else if(view==='graph')html=graph(id);
     else if(view==='papers')html=papers(id);
     else if(view==='topics')html=topics(id);
-    else if(view==='labs')html=experiments(id);
-    else if(view==='notebook'||view==='review')html=notebook();
+    else if(view==='labs')html=experiments(id)+(id?'':curriculum.labLinks());
+    else if(view==='notebook'||view==='review')html=notebook()+curriculum.levelSummary();
     else if(view==='search')html=knowledge.browse(params,'查找知识点');
     else if(view==='quality')html=quality();
     else html=hero('页面不存在','请使用上方导航选择页面。');
@@ -253,7 +268,7 @@ async function render({keepScroll=false}={}){
     cleanupDayOneLabs=activateDayOneLabs($('#main'));
     const section=params.get('section');
     const guidedSection=view==='route'&&/^day-(?:one|\d+)-[a-z0-9-]+$/.test(section||'');
-    if(section&&(guidedSection||/^(L[0-8]|experiment|questions|references|theory)$/.test(section))){
+    if(section&&(guidedSection||/^(L[0-8]|reading-guide|experiment|questions|references|theory)$/.test(section))){
       const target=document.getElementById(section);
       if(target)target.scrollIntoView({block:'start'});else if(state.depth==='A'&&['L4','L7'].includes(section))toast('该段在 B 层。请切换阅读深度后查看。');
     }else if(!keepScroll)window.scrollTo({top:0,behavior:'instant'});
@@ -283,6 +298,11 @@ document.addEventListener('change',async e=>{
   if(el.id==='priority'){priority=el.value;if(/^#(knowledge|search)/.test(location.hash)){const params=new URLSearchParams(location.hash.split('?')[1]||'');params.set('priority',priority);params.delete('page');history.replaceState(null,'','#knowledge?'+params.toString());}await render({keepScroll:true});}
   else if(el.id==='graph-select')location.hash='graph/'+el.value;
   else if(el.id==='study-guide-select')location.hash='route/'+el.value;
+  else if(el.dataset.competency){
+    const id='level-'+el.dataset.competency;
+    const selected=mapLevelChoice(el.value);
+    if(selected!==null){state.answers[id]={selected,attempts:(state.answers[id]?.attempts||0)+1,updatedAt:Date.now()};persist();toast('掌握自评已记录。');}
+  }
   else if(el.dataset.check){const r=record(el.dataset.node);r.checks[el.dataset.checkDepth||state.depth][el.dataset.check]=el.checked;r.updatedAt=Date.now();persist();toast('学习自评已记录。');}
   else if(el.id==='ready-only'){
     document.querySelectorAll('.knowledge-group').forEach(group=>{
@@ -299,7 +319,10 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',e=>{
   const form=e.target;
-  if(form.id==='search-form'||form.hasAttribute('data-knowledge-search')||form.hasAttribute('data-atom-filters')){e.preventDefault();const params=form.id==='search-form'?new URLSearchParams({q:$('#search').value}):new URLSearchParams(new FormData(form));location.hash='knowledge?'+params.toString();render();}
+  if(form.dataset?.directory){
+    e.preventDefault();location.hash=form.dataset.directory+'?'+new URLSearchParams(new FormData(form)).toString();
+  }
+  else if(form.id==='search-form'||form.hasAttribute('data-knowledge-search')||form.hasAttribute('data-atom-filters')){e.preventDefault();const params=form.id==='search-form'?new URLSearchParams({q:$('#search').value}):new URLSearchParams(new FormData(form));location.hash='knowledge?'+params.toString();render();}
   else if(form.dataset.question){
     e.preventDefault();const selected=form.querySelector('input:checked');if(!selected){toast('请先选择一个答案。');return;}
     const q=questions.find(q=>q.id===form.dataset.question);if(!q)return;
@@ -313,10 +336,11 @@ window.addEventListener('storage',e=>{
   if(e.key===STORAGE_KEY&&e.newValue){try{state=parseBackup(e.newValue);toast('另一个标签页更新了学习记录。');render({keepScroll:true});}catch{storageError('另一个标签页写入了无法读取的记录；请导出备份后检查。');writable=false;}}
 });
 try{
-  const [catalog,route,comparisons,papers,topics,connections,sources,qs,build,book,searchIndex,firstGuide,otherGuides]=await Promise.all([
+  const [catalog,route,comparisons,papers,topics,connections,sources,qs,build,book,searchIndex,firstGuide,otherGuides,map,origins,seminars,optimization,readingGuides]=await Promise.all([
     ...['catalog','route','comparisons','papers','topics','connections','sources','questions','build-report','knowledge','search'].map(x=>fetchJSON('content/'+x+'.json')),
     fetchJSON('content/day-one.json').catch(()=>null),
-    fetchJSON('content/route-guides.json').catch(()=>[])
+    fetchJSON('content/route-guides.json').catch(()=>[]),
+    ...['curriculum-map','concept-origins','course-seminars','optimization-seminar','lesson-reading-guides'].map(name=>fetchJSON('content/'+name+'.json'))
   ]);
   data={catalog,route,comparisons,papers,topics,connections,sources,build,book};
   questions=qs;
@@ -324,17 +348,19 @@ try{
   sourceMap=new Map(book.sources.map(s=>[s.id,s]));
   const pointNames=new Map(book.items.map(point=>[point.id,point.name]));
   const guides=firstGuide?[{...firstGuide,day:1},...otherGuides]:otherGuides;
+  curriculum=createCurriculum({map,origins,seminars,optimization,guides:readingGuides,book,esc,p,link,external,hero,table,noteEditor,getState:()=>state});
   studyGuides=createStudyGuides(guides,route,{
-    esc,p,link,external,table,hero,pointName:id=>pointNames.get(id)||id,
+    esc,p,link,external,table,hero,sectionReadings:curriculum.sectionReadings,pointName:id=>pointNames.get(id)||id,
     labName:id=>LABS.find(lab=>lab.id===id)?.title||id,readCode:readGuideCode
   });
   knowledge=createKnowledgeBase({
     book,esc,p,link,badge,table,hero,references,renderLab,getLesson,getState:()=>state,
-    noteEditor,getPriority:()=>priority,papers,studyGuides,
+    noteEditor,getPriority:()=>priority,papers,studyGuides,curriculum,
     courseSearch:query=>{
       const terms=query.toLowerCase().trim().split(/\s+/);
       return searchIndex.filter(x=>x.kind==='lesson'&&ready(byId.get(x.id))&&matchesPriority(byId.get(x.id))&&terms.every(t=>x.text.toLowerCase().includes(t)));
     },
+    lessonsIn:groups=>catalog.groups.filter(g=>groups.includes(g.id)).flatMap(g=>g.lessons).filter(id=>ready(byId.get(id))),
     courseName:id=>byId.get(id)?.name||id
   });
   await render();

@@ -29,7 +29,7 @@ export function createKnowledgeBase(ctx) {
     const featured=['stop-gradient','convolution-kernel','qkv','lora','elbo','data-score','importance-sampling','identifiability','information-gain','noncommutativity','gip-kernel','probability-coupling'].map(id=>byId.get(id)).filter(Boolean);
     const recent=ready.filter(n=>state.records[atomRecordId(n)]?.updatedAt).sort((a,b)=>state.records[atomRecordId(b)].updatedAt-state.records[atomRecordId(a)].updatedAt).slice(0,4);
     return hero('遇到一个技术点，就从这里开始','从一个具体操作进入：看清它为什么需要、怎样计算、依赖什么条件。基础名词可以就地展开，推导和代码按需深入。','E3 RESEARCH · 科研技术知识库')
-      +searchForm()+'<div class="quick-links">'+link('#knowledge?content=ready&priority=P0','P0 核心技术点 · '+p0.length)+link('#knowledge','全部知识点')+link('#knowledge?learning=unmastered','尚未掌握 · '+(ready.length-done.length))+link('#review','我的复习')+'</div>'
+      +(ctx.curriculum?'<div class="study-guide-entry">'+link('#curriculum','科研能力地图')+' · '+link('#syllabus','十四门课程与讲义')+' · '+link('#intake','新材料是否值得现在学')+'</div>':'')+searchForm()+'<div class="quick-links">'+link('#knowledge?content=ready&priority=P0','P0 核心技术点 · '+p0.length)+link('#knowledge','全部知识点')+link('#knowledge?learning=unmastered','尚未掌握 · '+(ready.length-done.length))+link('#review','我的复习')+'</div>'
       +'<p class="small muted">'+ready.length+' 个知识点已有快速阅读与关键推导；其余 '+(items.length-ready.length)+' 个条目仍在建设。阅读时间是建议预算，可以随时跳转。</p>'
       +(ctx.studyGuides?'<p class="study-guide-entry">'+link('#route','14 天科研专题讲解')+' · '+link('#route/1','跟着算一遍 · Day 1 神经网络如何学习')+'</p>':'')
       +(recent.length?'<section><h2>继续最近的知识点</h2>'+chips(recent.map(n=>n.id))+'</section>':'')
@@ -46,6 +46,7 @@ export function createKnowledgeBase(ctx) {
     const options=(pairs,value)=>pairs.map(([k,v])=>'<option value="'+esc(k)+'"'+(k===value?' selected':'')+'>'+esc(v)+'</option>').join('');
     const pageLink=(num,label)=>{const next=new URLSearchParams(params);next.set('page',String(num));return link('#knowledge?'+next.toString(),label);};
     return hero(q?'搜索：'+q:title,'独立入口不要求完成先修课程。内容状态与个人学习状态分开记录。')+searchForm(q)
+      +(q&&ctx.curriculum?ctx.curriculum.search(q):'')
       +'<form class="atom-filters" data-atom-filters><input type="hidden" name="q" value="'+esc(q)+'"><label>内容状态<select name="content">'+options([['all','全部条目'],['ready','已有教学内容'],['planned','仅建立索引']],content)+'</select></label><label>优先级<select name="priority">'+options([['all','全部'],['P0','P0 · 科研核心'],['P1','P1 · 按任务使用'],['P2','P2 · 按需扩展']],priority)+'</select></label><label>我的状态<select name="learning">'+options([['all','全部'],['unmastered','快速层尚未自评通过'],['mastered','快速层已自评通过'],['star','已收藏'],['review','待复习']],learning)+'</select></label><label>原知识范围<select name="group">'+options([['','全部范围'],...book.groups.map(g=>[g.id,g.id+' · '+g.name])],group)+'</select></label><button type="submit">应用筛选</button></form>'
       +'<div class="section-head"><p class="small muted">找到 '+filtered.length+' 个知识点'+(filtered.length?' · 显示 '+(start+1)+'–'+Math.min(start+40,filtered.length):'')+'</p>'+((q||content!=='all'||learning!=='all'||group)?link('#knowledge','清除筛选'):'')+'</div>'
       +(filtered.length?rows(filtered.slice(start,start+40)):'<p class="empty">没有匹配项。可以试试中文名称、英文缩写，或清除筛选。</p>')
@@ -59,15 +60,38 @@ export function createKnowledgeBase(ctx) {
     const m=lookup.get(id);if(!m)return hero('未找到分组','请从分组列表重新选择。');
     return hero(m.name,m.description)+(m.relation?'<div class="rule-box">'+p('关系性质：'+m.relation)+'</div>':'')+rows(searchAtoms(items,'',{[kind==='mechanisms'?'mechanism':'problem']:id,priority:getPriority()}))+'<p>'+link('#'+kind,'查看其他分组')+'</p>';
   }
+  async function indexedPassages(n) {
+    if (!ctx.lessonsIn) return '';
+    // Search only the point's curriculum groups, retaining the original paragraph and section URL.
+    const terms=[n.name,n.nameEn].filter(t=>t && (/[一-龥]/.test(t)?t.length>=2:t.length>=3));
+    const normalized=terms.map(t=>t.normalize('NFKC').toLowerCase());
+    const lessons=await Promise.all(ctx.lessonsIn(n.groups || [n.module]).map(getLesson));
+    const matches=[];
+    for (const lesson of lessons) {
+      for (const section of lesson.sections) {
+        const paragraph=section.paragraphs.find(s=>{
+          const value=s.normalize('NFKC').toLowerCase();
+          return normalized.some(t=>/[一-龥]/.test(t)?value.includes(t):(' '+value.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' '));
+        });
+        if (paragraph) {
+          matches.push('<blockquote>'+p(paragraph)+'</blockquote>'+link('#lesson/'+lesson.id+'?section='+section.id+'&depth='+section.depth,lesson.name+' · '+section.title));
+          break;
+        }
+      }
+      if (matches.length===2) break;
+    }
+    return matches.length?'<details class="source-extract"><summary>在原课中阅读这个术语</summary>'+matches.join('')+'</details>':'';
+  }
   async function concept(id,depth='A') {
     const n=byId.get(id);if(!n)return hero('未找到知识点','这个编号不存在。请从全部知识点中重新选择。');
     const recordId=atomRecordId(n),r=getState().records[recordId],canCheck=atomAvailable(n,depth);
     const head='<div class="breadcrumb">'+link('#knowledge','全部知识点')+' / '+esc(n.module)+'</div><header class="lesson-header"><div class="course-meta">'+badge(n.priority,'priority')+status(n)+'</div><h1>'+esc(n.name)+'</h1>'+(n.nameEn?'<p class="english">'+esc(n.nameEn)+'</p>':'')+p(n.summary)+'<div class="button-row"><button data-star="'+recordId+'">'+(r?.star?'已收藏':'收藏知识点')+'</button><button data-review="'+recordId+'">'+(r?.review?'已加入复习':'加入复习')+'</button></div><p class="small muted">可直接学习；遇到陌生概念时展开本页的局部解释。别名：'+esc([...new Set(n.aliases)].filter(x=>x!==n.name).join(' / ')||'暂无')+'</p></header>';
     const levels='<nav class="atom-depths" aria-label="本知识点阅读深度">'+[['A','3–5 分钟'],['B','10–20 分钟'],['C','按需']].map(([d,time])=>'<a href="#concept/'+n.id+'?depth='+d+'"'+(d===depth?' class="selected" aria-current="page"':'')+'><strong>'+depthNames[d]+'</strong><span>'+time+(atomAvailable(n,d)?'':' · 待完成')+'</span></a>').join('')+'</nav>';
+    const file=ctx.curriculum?.pointFile(n)||'';
     const guided=ctx.studyGuides?.related(n.id,depth!=='A'&&atomAvailable(n))||'';
     if(!atomAvailable(n)){
       const related=searchAtoms(items,n.name,{content:'ready'}).slice(0,6);
-      return head+levels+'<div class="notice-box">'+p('本条目的专门教学内容尚未写成。可以收藏、记下问题或加入复习。')+'</div>'+guided+(related.length?'<section><h2>已有内容中的相关讲解</h2>'+rows(related)+'</section>':'')+courseAssociations(n)+'<section>'+noteEditor({id:recordId})+'</section>';
+      return head+levels+'<div class="notice-box">'+p('本条目的专门教学内容尚未写成。可以收藏、记下问题或加入复习。')+'</div>'+file+guided+await indexedPassages(n)+(related.length?'<section><h2>已有内容中的相关讲解</h2>'+rows(related)+'</section>':'')+courseAssociations(n)+'<section>'+noteEditor({id:recordId})+'</section>';
     }
     const quick='<section class="lesson-section"><h2>为什么需要它</h2>'+p(n.why)+'<h2>它是什么，处理什么对象</h2>'+p(n.what)+table(['输入','输出'],[[n.io.input,n.io.output]])+'</section>'
       +'<section class="lesson-section"><h2>跟着算一个最小例子</h2>'+p(n.example.setup)+'<ol class="calculation-steps">'+n.example.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><div class="rule-box">'+p(n.example.result)+'</div></section>'
@@ -95,7 +119,7 @@ export function createKnowledgeBase(ctx) {
       deep+='</section>';
     }
     const progress='<section class="lesson-section"><h2>这一个知识点，我是否真正理解</h2><p class="small muted">当前记录：'+depthNames[depth]+'。这是个人自评；不会从旧课程完成记录自动推定。'+(!canCheck?'本层内容尚未完成，暂不开放勾选。':'')+'</p><div class="progress-controls">'+[['read','能说明它解决什么问题'],['compute','能独立复算最小例子'],['explain','能解释条件与失败']].map(([k,label])=>'<label><input type="checkbox" data-check="'+k+'" data-node="'+recordId+'" data-check-depth="'+depth+'"'+(r?.checks[depth][k]?' checked':'')+(!canCheck?' disabled':'')+'> '+label+'</label>').join('')+'</div>'+noteEditor({id:recordId})+'</section>';
-    return head+levels+(depth==='A'?guided:'')+'<article class="atom-body">'+quick+explainers+(depth==='A'?'':guided)+technical+deep+progress+'<section class="lesson-section"><h2>关联技术与共同机制</h2>'+chips(n.related||[])+(n.searchTerms?.length?'<p class="small muted">相关检索词（不表示同义）：'+esc(n.searchTerms.join(' / '))+'</p>':'')+'<div class="dependency-links">'+(n.mechanisms||[]).map(i=>link('#mechanisms/'+i,mechanismMap.get(i)?.name||i)).join('')+(n.problems||[]).map(i=>link('#problems/'+i,problemMap.get(i)?.name||i)).join('')+'</div></section>'+paperAssociations(n)+courseAssociations(n)+'<section><h2>原始来源与核验范围</h2>'+references(n.references||[])+'</section></article>';
+    return head+levels+(depth==='A'?guided:'')+'<article class="atom-body">'+quick+explainers+(depth==='A'?'':guided)+technical+deep+file+progress+'<section class="lesson-section"><h2>关联技术与共同机制</h2>'+chips(n.related||[])+(n.searchTerms?.length?'<p class="small muted">相关检索词（不表示同义）：'+esc(n.searchTerms.join(' / '))+'</p>':'')+'<div class="dependency-links">'+(n.mechanisms||[]).map(i=>link('#mechanisms/'+i,mechanismMap.get(i)?.name||i)).join('')+(n.problems||[]).map(i=>link('#problems/'+i,problemMap.get(i)?.name||i)).join('')+'</div></section>'+paperAssociations(n)+courseAssociations(n)+'<section><h2>原始来源与核验范围</h2>'+references(n.references||[])+'</section></article>';
   }
   function courseAssociations(n) {
     const explicit=Object.entries(book.courseMap).filter(([,ids])=>ids.includes(n.id)).map(([id])=>id);
@@ -125,7 +149,7 @@ export function createKnowledgeBase(ctx) {
       const n=byId.get(id);
       return '<details open><summary>当前知识点</summary><ul><li>'+atomLink(id)+'</li>'+(n.related||[]).filter(x=>byId.has(x)).map(x=>'<li>'+atomLink(x)+'</li>').join('')+'</ul></details><div class="dependency-links">'+link('#knowledge','全部知识点')+link('#mechanisms','共同机制')+'</div>';
     }
-    return '<details open><summary>按当前需要查找</summary><ul><li>'+link('#knowledge?content=ready&priority=P0','P0 科研核心技术点')+'</li><li>'+link('#knowledge','全部独立知识点')+'</li><li>'+link('#problems','科研问题')+'</li><li>'+link('#mechanisms','共同数学机制')+'</li><li>'+link('#review','收藏与复习')+'</li></ul></details><details><summary>可选的完整课程</summary><ul><li>'+link('#tree','课程与扩展目录')+'</li><li>'+link('#route','14 天推荐路线')+'</li><li>'+link('#graph','课程依赖关系')+'</li><li>'+link('#topics','科研专题')+'</li><li>'+link('#labs','数学实验')+'</li></ul></details><p class="small">'+link('#quality','内容状态与核验')+'</p>';
+    return '<details open><summary>按当前需要查找</summary><ul><li>'+link('#curriculum','长期能力与课程地图')+'</li><li>'+link('#intake','新材料的学习优先级')+'</li><li>'+link('#knowledge?content=ready&priority=P0','P0 科研核心技术点')+'</li><li>'+link('#knowledge','全部独立知识点')+'</li><li>'+link('#problems','科研问题')+'</li><li>'+link('#mechanisms','共同数学机制')+'</li><li>'+link('#review','收藏与复习')+'</li></ul></details><details><summary>可选的完整课程</summary><ul><li>'+link('#tree','课程与扩展目录')+'</li><li>'+link('#route','14 天推荐路线')+'</li><li>'+link('#graph','课程依赖关系')+'</li><li>'+link('#compare','技术对比')+'</li><li>'+link('#topics','科研专题')+'</li><li>'+link('#labs','数学实验')+'</li></ul></details><p class="small">'+link('#quality','内容状态与核验')+'</p>';
   }
   return {home,browse,collection,concept,coursePoints,paperPoints,comparisonPoints,reviewSection,sidebar,rows,byId};
 }

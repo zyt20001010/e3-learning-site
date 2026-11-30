@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile, readdir} from 'node:fs/promises';
+import katex from 'katex';
+
+const content=new URL('../content/',import.meta.url);
+const read=async file=>JSON.parse(await readFile(new URL(file+'.json',content),'utf8'));
+const [map,origins,seminars,optimization,oldGuides,book]=await Promise.all(
+  ['curriculum-map','concept-origins','course-seminars','optimization-seminar','lesson-reading-guides','knowledge'].map(read));
+const ids=new Set(book.items.map(n=>n.id));
+const courseIds=new Set(map.courses.map(c=>c.id));
+function source(r) {
+  for(const key of ['title','authors','year','url']) assert(r[key],key+' missing in '+JSON.stringify(r));
+  assert(['http:','https:'].includes(new URL(r.url).protocol));
+}
+test('the long-term map connects all syllabi to readings, prerequisites, tasks and an authored seminar',()=>{
+  assert.equal(map.modules.length,12);
+  assert.equal(courseIds.size,14);
+  assert.equal(Object.keys(seminars).length+1,courseIds.size);
+  assert.equal(map.levels.map(l=>l.id).join(','),'L0,L1,L2,L3,L4,L5');
+  assert.equal(map.allocation.reduce((total,r)=>total+r.percent,0),100);
+  assert.equal(map.intakeQuestions.length,5);
+  assert.equal(map.intake.length,9);
+  for(const c of map.courses) {
+    assert(c.modules.length&&c.units.length&&c.assessment&&c.links.length);
+    assert(c.modules.every(id=>map.modules.some(m=>m.id===id)));
+    assert(c.prerequisites.every(id=>courseIds.has(id)));
+    if(c.id===optimization.courseId) continue;
+    const s=seminars[c.id.replace('E3 ','')];
+    for(const key of ['prereq','why','slide','lecture','formula','derive','predict','code','quiz','answer','insight']) assert(s[key],c.id+': '+key);
+    assert(s.pointIds.every(id=>ids.has(id)),c.id);
+    assert(s.readings.length>=2);
+    s.readings.forEach(source);
+    katex.renderToString(s.formula,{throwOnError:true,strict:'error'});
+  }
+  for(const item of map.intake) {
+    assert(item.id && item.pointIds.every(id=>ids.has(id)) && item.decision && item.trigger);
+    assert(item.source.href.startsWith('https://') && item.teaching.answer);
+  }
+  assert.equal(optimization.sections.length,10);
+  for(const s of optimization.sections) {
+    for(const eq of s.equations||[]) katex.renderToString(eq.tex,{throwOnError:true,strict:'error'});
+    for(const r of s.papers||[]) source(r);
+  }
+});
+test('every indexed point has a file and each authored point has a reading with explicit provenance',()=>{
+  assert.deepEqual(new Set(Object.keys(origins.items)),ids);
+  for(const n of book.items) {
+    const item=origins.items[n.id];
+    assert(item.readings.length || (!n.status.quick && item.pendingReason),n.name+' lacks a reading or documented source gap');
+    for(const r of item.readings) {
+      source(origins.sources[r.source]);
+      assert(r.focus && r.role && ['primary','exposition','background','application'].includes(r.kind),n.name);
+    }
+  }
+  const points=new Set(map.audit.groups.flatMap(g=>g.items).filter(i=>i.href.startsWith('#concept/')).map(i=>i.id));
+  assert.deepEqual(points,ids);
+});
+test('each original lesson gains a precise reading, a prediction to check, and a research task',async()=>{
+  const files=(await readdir(new URL('lessons/',content))).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5));
+  assert.deepEqual(Object.keys(oldGuides).sort(),files.sort());
+  for(const [id,g] of Object.entries(oldGuides)) {
+    assert(g.forecast.question && g.forecast.answer && g.project,id);
+    assert(g.readings.length>=2,id);
+    for(const r of g.readings) {
+      source(r);
+      assert(r.concept && r.role && r.focus,id);
+    }
+  }
+});
