@@ -15,6 +15,8 @@
 
 `content/long-route-lessons.json` 按原步骤编号保存教学内容，`content/short-route-practice.json` 按专题天数保存研究任务及长线对应关系。每次修改后按下文顺序重建覆盖清单和主站；主站用一份嵌入的内容同时供应两个阅读入口。
 
+[跨领域数学结构](https://zyt20001010.github.io/e3-learning-site/research/#structures)从热量与电荷、观测等价、决策状态合并和表征识别四个算例讲解如何寻找可迁移的数学结论。相关长线步骤和短线专题均有配套推导或选做题。页面、原文检索和跨课索引共用 `content/shared-structures.json`。在仓库根目录运行 `Rscript --vanilla research/examples/shared-structures.R` 可复算四个合成例子，表征实验固定了编码器和随机种子。
+
 ## 直接使用
 
 - “技术速学”提供 P0 核心技术点、知识点搜索、尚未自评通过的内容和个人复习入口。可以按科研问题或共同数学机制查找。

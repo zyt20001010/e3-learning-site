@@ -1,5 +1,5 @@
 /** Curriculum, research readings and evidence-based study records share the existing hash router. */
-export function createCurriculum({map, longLessons, shortPractice, route, stepName, origins, seminars, optimization, guides, book, esc, p, link, external, hero, table, noteEditor, getState}) {
+export function createCurriculum({map, shared, longLessons, shortPractice, route, stepName, origins, seminars, optimization, guides, book, esc, p, link, external, hero, table, noteEditor, getState}) {
   const courses = new Map(map.courses.map(c => [c.id, c]));
   const points = new Map(book.items.map(n => [n.id, n]));
   const inventory = map.audit.groups.flatMap(group => group.items.map(item => ({...item, group:group.title})));
@@ -33,9 +33,69 @@ export function createCurriculum({map, longLessons, shortPractice, route, stepNa
     return p(ref.why)+groupLinks([link('../#guide-'+ref.step,'长线 '+ref.step+' · '+stepName(ref.step)),
       link(dayHref(ref.day),'短线 Day '+ref.day+' · '+dayTitle(ref.day))]);
   }
+  const structureHref = id => '#structures/' + id;
+  const structureLink = item => link(structureHref(item.id), item.title);
+  const scriptLink = () => link('examples/shared-structures.R','复算四个例子 · 基础 R 脚本');
+
+  function measurementResult(delta, target) {
+    const display = value => String(Number(value.toFixed(2)));
+    const means = '候选 A=(1,2)、B=(2,1) 的第一读数均值都是 3。第二读数均值分别为 '
+      +display(3+2*delta)+' 和 '+display(3+delta)+'。';
+    if (target==='sum') return means+'两个候选的目标值都为 3。直接使用第一读数估计总和时，标准差为 0.1。';
+    if (delta===0) return means+'两个候选的第二分量分别为 2 和 1。全部读数同分布，无法借此区分这两个答案。';
+    return means+'两通道的均值之差除以 δ，给出各自的第二分量。若各通道的独立误差标准差为 0.1，差分估计的标准差为 '
+      +display(Math.SQRT2*0.1/delta)+'。';
+  }
+
+  function measurementLab() {
+    return block('改动测量，检查能回答哪一个问题',
+      '<div class="lab-controls"><label>要估计的量<select id="measurement-target"><option value="second">第二分量</option><option value="sum">两项之和</option></select></label>'
+      +'<label>第二通道增加的灵敏度 δ<select id="measurement-delta">'
+      +[0,0.02,0.2,1].map(value=>'<option>'+value+'</option>').join('')+'</select></label></div>'
+      +'<p id="measurement-result" aria-live="polite">'+esc(measurementResult(0,'second'))+'</p>');
+  }
+
+  function structurePage(id) {
+    const index = shared.overview;
+    if (!id) return parent+hero(index.title,index.lead)
+      +'<div class="collection-grid">'+shared.cases.map(item=>'<section class="atom-card"><h2>'+structureLink(item)+'</h2>'+p(item.subtitle)+'</section>').join('')+'</div>'
+      +block('先找要保留的量和操作',p(index.principle)+equation(index.tex,index.meaning)+p(index.test))
+      +block(index.quotient.title,p(index.quotient.setup)+equation(index.quotient.tex,index.quotient.proof)
+        +p(index.quotient.example)+'<details><summary>操作如何保留这个划分</summary>'
+        +p(index.quotient.operation)+p(index.quotient.limit)+'</details>')
+      +block('判断两道题的关系',table(['关系','检查方法','例子'],index.comparison))
+      +block('拿一个陌生问题试一次',numbered(index.method)+p(index.task))
+      +block('据此调整学习投入',p(index.foresight)+p(index.watch)+p(index.priority)+groupLinks([external(index.foresightReading.url,'高温行动指南'),external(index.watchReading.url,'电池闭环实验原文')])+groupLinks([link('#intake','新材料的取舍'),link('#mechanisms','按共同数学机制查找'),scriptLink()]));
+    const item=shared.cases.find(c=>c.id===id);
+    if (!item) return hero('未找到这个算例','请从跨领域数学结构选择。')+link('#structures',index.title);
+    const longLinks=Object.keys(item.long).map(step=>link('../#guide-'+step,step+' · '+stepName(step)));
+    const shortLinks=Object.keys(item.short).map(n=>link(dayHref(Number(n)),'短线 Day '+n+' · '+dayTitle(Number(n))));
+    return '<div class="breadcrumb">'+link('#structures',index.title)+'</div>'+hero(item.title,item.context)
+      +block(item.relation,table(item.columns,item.mapping))
+      +item.sections.map(s=>block(s.title,s.paragraphs.map(p).join('')+(s.tex?equation(s.tex,s.meaning):''))).join('')
+      +(id==='observation'?measurementLab():'')
+      +block('独立检验',answer(item.quiz.prompt,item.quiz.answer)+groupLinks([scriptLink()])
+        +'<p class="small muted">下载后在文件所在目录运行 <code>Rscript --vanilla shared-structures.R</code>。</p>')
+      +block('回到学习路线',groupLinks([...longLinks,...shortLinks]))
+      +block('对应读物',papers(item.readings))+groupLinks([link('#structures','比较其他数学结构')]);
+  }
+
+  function structureExercises(day) {
+    return shared.cases.filter(c=>c.short[day]).map(item=>{
+      const task=item.short[day];
+      return '<details><summary>'+esc('跨领域选做 · '+item.title)+'</summary>'
+        +answer(task.prompt,task.answer)+structureLink(item)+'</details>';
+    }).join('');
+  }
+
+  function structuresForMechanism(id) {
+    const related=shared.cases.filter(c=>c.mechanisms.includes(id));
+    return related.length?groupLinks(related.map(structureLink)):'';
+  }
+
   function overview() {
     return hero('科研能力地图','从正在解决的问题出发，定位需要的数学、推断、算法或实验能力。')
-      +groupLinks([link('../#current','长线 · 继续当前步骤'),link('#route','短线 · 14 天科研专题')])
+      +groupLinks([link('../#current','长线 · 继续当前步骤'),link('#route','短线 · 14 天科研专题'),link('#structures',shared.overview.title)])
       +groupLinks([link('#syllabus','课程与讲义'),link('#library','知识点原文库'),link('#labs','实验室'),link('#audit','逐项覆盖清单')])
       +'<dl class="curriculum-dimensions">'+map.dimensions.map(d=>'<dt>'+esc(d.title)+'</dt><dd>'+esc(d.goal)+'<div class="small muted">'+esc(d.modules.map(id=>map.modules.find(m=>m.id===id).title).join('、'))+'</div></dd>').join('')+'</dl>'
       +block('十二项长期能力','<div class="curriculum-modules">'+map.modules.map(m =>
@@ -132,7 +192,9 @@ export function createCurriculum({map, longLessons, shortPractice, route, stepNa
   function lessonGuide(id) {
     const g=guides[id];
     if (!g) return '';
-    return block('知识点的原文与研究演化',papers(g.readings))
+    const structures=shared.cases.filter(c=>c.lessons.includes(id));
+    return (structures.length?block('跨领域数学结构',groupLinks(structures.map(structureLink))):'')
+      +block('知识点的原文与研究演化',papers(g.readings))
       +block('先预测，再核对',answer(g.forecast.question,g.forecast.answer))+block('研究练习',p(g.project));
   }
 
@@ -156,7 +218,14 @@ export function createCurriculum({map, longLessons, shortPractice, route, stepNa
   for (const item of map.intake) addPaper({title:item.sourceTitle,authors:item.authors,year:item.year,url:item.source.href,role:item.kind,focus:item.teaching.sourceRole},'#intake/'+item.id,item.title);
   for (const [step,lesson] of Object.entries(longLessons)) addPaper(lesson.reading,'../#guide-'+step,'长线 '+step+' · '+stepName(step));
   for (const [day,practice] of Object.entries(shortPractice)) addPaper(practice.reading,dayHref(Number(day)),'短线 Day '+day+' · '+dayTitle(Number(day)));
+  addPaper(shared.overview.watchReading,'#structures',shared.overview.title);
+  addPaper(shared.overview.foresightReading,'#structures',shared.overview.title);
+  for (const item of shared.cases) {
+    for (const reading of item.readings) addPaper(reading,structureHref(item.id),item.title);
+  }
   const searchable=[
+    ['#structures',shared.overview.title,shared.overview.principle+' '+shared.overview.quotient.setup],
+    ...shared.cases.map(c=>[structureHref(c.id),c.title,[c.subtitle,c.context,...c.mapping.flat(),...c.sections.flatMap(s=>[s.title,...s.paragraphs]),...c.readings.map(r=>r.title)].join(' ')]),
     ...map.courses.map(c=>[courseHref(c.id), c.id+' · '+c.title, c.units.join(' ')]),
     ...Object.entries(seminars).map(([id,s])=>['#seminar/'+id,s.title,[s.slide,s.lecture,s.derive,...s.readings.map(r=>r.title)].join(' ')]),
     ['#seminar/302',optimization.title,optimization.subtitle+' '+optimization.sections.map(s=>[s.title,...s.paragraphs].join(' ')).join(' ')],
@@ -210,5 +279,5 @@ export function createCurriculum({map, longLessons, shortPractice, route, stepNa
       return link('#seminar/'+id,c.id+' · '+(seminars[id]?.title || optimization.title));
     })));
   }
-  return {overview,syllabus,seminar,intake,search,standards,libraryPage,audit,pointFile,sectionReadings,lessonGuide,levelSummary,labLinks};
+  return {overview,structurePage,structureExercises,structuresForMechanism,measurementResult,syllabus,seminar,intake,search,standards,libraryPage,audit,pointFile,sectionReadings,lessonGuide,levelSummary,labLinks};
 }

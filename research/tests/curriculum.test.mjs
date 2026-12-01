@@ -95,3 +95,28 @@ test('every long step and short day owns a lesson, a reading, and a resolvable c
     assert(tasks[item.placement.day] && cards.get(item.placement.step)?.includes('./research/#intake/'+item.id),item.id);
   }
 });
+
+test('shared structures resolve in both study routes, the reading library and the course inventory',async()=>{
+  const [shared,lessons,days,html]=await Promise.all([read('shared-structures'),read('long-route-lessons'),read('route'),
+    readFile(new URL('../../index.html',import.meta.url),'utf8')]);
+  const steps=new Set(Object.keys(lessons)), knownDays=new Set(days.map(d=>String(d.day)));
+  const mechanisms=new Set(book.mechanisms.map(m=>m.id)), lessonIds=new Set(Object.keys(oldGuides));
+  const audited=map.audit.groups.find(g=>g.title==='跨领域数学结构');
+  assert.deepEqual(audited.items.map(i=>i.href),shared.cases.map(c=>'#structures/'+c.id));
+  const equations=[shared.overview.tex,shared.overview.quotient.tex];
+  for (const c of shared.cases) {
+    assert(c.courses.every(id=>courseIds.has(id)) && c.mechanisms.every(id=>mechanisms.has(id)));
+    assert(c.lessons.every(id=>lessonIds.has(id)) && c.mapping.every(row=>row.length===c.columns.length));
+    assert(Object.keys(c.short).length && Object.keys(c.long).length);
+    for(const id of Object.keys(c.long)) {
+      assert(steps.has(id));
+      const card=html.split('data-long-lesson="'+id+'"')[1]?.split('<!--e3-long-end-->')[0];
+      assert(card?.includes('./research/#structures/'+c.id),id);
+    }
+    assert(Object.keys(c.short).every(day=>knownDays.has(day)));
+    c.readings.forEach(source);
+    assert(c.quiz.prompt && c.quiz.answer);
+    equations.push(...c.sections.filter(s=>s.tex).map(s=>s.tex));
+  }
+  for(const tex of equations) katex.renderToString(tex,{throwOnError:true,strict:'error'});
+});

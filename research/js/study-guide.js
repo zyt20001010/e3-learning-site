@@ -5,7 +5,7 @@ const anchorId = (day, section) => (day===1?'day-one-':'day-'+day+'-')+section;
 
 export function createStudyGuides(guides, route, {
   esc, p, link, external, table, hero, pointName, labName, readCode, sectionReadings,
-  practice, stepName, intake, noteEditor, getState
+  practice, structureExercises, stepName, intake, noteEditor, getState
 }) {
   const byDay = new Map(guides.map(guide=>[guide.day,guide]));
   const sectionsByPoint = new Map();
@@ -36,7 +36,7 @@ export function createStudyGuides(guides, route, {
         +link(guideHref(day,anchorId(day,'research-task')),'直接做研究练习')+'</div></li>';
     }).join('');
     return hero('14 天科研专题','短线按当前研究问题选一天。先跟着算一遍，再独立做当日的研究练习；需要补基础时，可回到对应的长期步骤。')
-      +'<p>'+link('../#current','进入长线 · 继续当前步骤')+'</p>'
+      +'<p>'+link('../#current','进入长线 · 继续当前步骤')+' · '+link('#structures','跨领域数学结构')+'</p>'
       +'<ol class="study-guide-index" aria-label="研究专题">'+entries+'</ol>'
       +'<p>'+link('#route?view=plan','查看 14 天课程安排')+'</p>';
   }
@@ -98,7 +98,7 @@ export function createStudyGuides(guides, route, {
       +'<details><summary>查看研究练习解答</summary>'+p(task.answer)+'</details>'
       +'<h3>留下的结果</h3>'+p(task.deliverable)
       +'<h3>对照原文</h3><p>'+external(r.url,r.title)+'</p><p class="small muted">'+esc(r.authors+' · '+r.year+' · '+r.role)+'</p>'+p(r.focus)
-      +'<details><summary>对应的长线基础</summary><ul>'+foundations+'</ul></details>'+extensions
+      +'<details><summary>对应的长线基础</summary><ul>'+foundations+'</ul></details>'+structureExercises(day)+extensions
       +'<details><summary>记录本日的推导或实验结果</summary>'+noteEditor({id:'route-day-'+day})+'</details></section>';
   }
 

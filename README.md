@@ -4,7 +4,7 @@
 
 无需登录，包含完整学习路线、知识图谱、章节阅读和练习任务。
 
-[长线当前步骤](https://zyt20001010.github.io/e3-learning-site/#current)包含本步短讲、算例、原文和变式练习。[短线 14 天专题](https://zyt20001010.github.io/e3-learning-site/research/#route)可从研究问题选课，再从当日练习回到相关的长线基础。
+[长线当前步骤](https://zyt20001010.github.io/e3-learning-site/#current)包含本步短讲、算例、原文和变式练习。[短线 14 天专题](https://zyt20001010.github.io/e3-learning-site/research/#route)可从研究问题选课，再从当日练习回到相关的长线基础。[跨领域数学结构](https://zyt20001010.github.io/e3-learning-site/research/#structures)把两个领域的对象、操作与目标逐项对应，通过推导和反例检查哪些结论可以迁移。
 
 新增 [E3 Research 科研技术学习](https://zyt20001010.github.io/e3-learning-site/research/)：12 项长期能力、14 门自编课程讲义、31 门基础课的逐点导读、可运行实验和个人掌握记录。详细完成范围与维护方法见 [Research 说明](research/README.md)。
 

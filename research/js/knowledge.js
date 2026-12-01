@@ -56,9 +56,9 @@ export function createKnowledgeBase(ctx) {
   }
   function collection(kind,id) {
     const all=kind==='mechanisms'?book.mechanisms:book.problems,lookup=kind==='mechanisms'?mechanismMap:problemMap;
-    if(!id)return hero(kind==='mechanisms'?'按共同数学机制查找':'按科研问题查找',kind==='mechanisms'?'相似的数学操作帮助迁移理解；每组都说明关系成立的范围，不把同类操作等同于同一种方法。':'先找到当前障碍，再选择能解决它的具体操作。')+'<div class="collection-grid">'+all.map(m=>'<section class="atom-card"><h2>'+link('#'+kind+'/'+m.id,m.name)+'</h2>'+p(m.description)+(m.relation?badge(m.relation):'')+'<p class="small muted">'+items.filter(n=>(n[kind]||[]).includes(m.id)).length+' 个已关联知识点</p></section>').join('')+'</div>';
+    if(!id)return hero(kind==='mechanisms'?'按共同数学机制查找':'按科研问题查找',kind==='mechanisms'?'相似的数学操作帮助迁移理解；每组都说明关系成立的范围，不把同类操作等同于同一种方法。':'先找到当前障碍，再选择能解决它的具体操作。')+(kind==='mechanisms'?'<p>'+link('#structures','从跨领域算例检验数学结构')+'</p>':'')+'<div class="collection-grid">'+all.map(m=>'<section class="atom-card"><h2>'+link('#'+kind+'/'+m.id,m.name)+'</h2>'+p(m.description)+(m.relation?badge(m.relation):'')+'<p class="small muted">'+items.filter(n=>(n[kind]||[]).includes(m.id)).length+' 个已关联知识点</p></section>').join('')+'</div>';
     const m=lookup.get(id);if(!m)return hero('未找到分组','请从分组列表重新选择。');
-    return hero(m.name,m.description)+(m.relation?'<div class="rule-box">'+p('关系性质：'+m.relation)+'</div>':'')+rows(searchAtoms(items,'',{[kind==='mechanisms'?'mechanism':'problem']:id,priority:getPriority()}))+'<p>'+link('#'+kind,'查看其他分组')+'</p>';
+    return hero(m.name,m.description)+(m.relation?'<div class="rule-box">'+p('关系性质：'+m.relation)+'</div>':'')+(kind==='mechanisms'&&ctx.curriculum?ctx.curriculum.structuresForMechanism(id):'')+rows(searchAtoms(items,'',{[kind==='mechanisms'?'mechanism':'problem']:id,priority:getPriority()}))+'<p>'+link('#'+kind,'查看其他分组')+'</p>';
   }
   async function indexedPassages(n) {
     if (!ctx.lessonsIn) return '';

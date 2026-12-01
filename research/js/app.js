@@ -1,9 +1,9 @@
 import {STORAGE_KEY,IMPORT_BACKUP_KEY,emptyProgress,emptyRecord,loadProgress,saveProgress,parseBackup,exportBackup,importProgress,selfChecked} from './progress.js';
 import {LABS,renderLab,activateLabs} from './labs.js';
-import {createKnowledgeBase} from './knowledge.js?v=20261130-curriculum';
-import {createCurriculum} from './curriculum.js?v=20261130-routes';
+import {createKnowledgeBase} from './knowledge.js?v=20261201-structures';
+import {createCurriculum} from './curriculum.js?v=20261201-structures';
 import {activateDayOneLabs} from './day-one.js?v=20261126-guides';
-import {createStudyGuides} from './study-guide.js?v=20261130-routes';
+import {createStudyGuides} from './study-guide.js?v=20261201-structures';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p=s=>'<p>'+esc(s)+'</p>';
@@ -231,13 +231,14 @@ async function render({keepScroll=false}={}){
     if(state.depth!==params.get('depth')){state.depth=params.get('depth');persist();}
     params.delete('depth');history.replaceState(null,'','#'+parts[0]+(params.size?'?'+params.toString():''));
   }
-  document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('active',a.dataset.nav===view||(view==='seminar'&&a.dataset.nav==='syllabus')||(['audit','standards','intake'].includes(view)&&a.dataset.nav==='curriculum')||(view==='lesson'&&a.dataset.nav==='tree')||(view==='concept'&&a.dataset.nav==='knowledge')||(view==='notebook'&&a.dataset.nav==='review'));if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('active',a.dataset.nav===view||(view==='seminar'&&a.dataset.nav==='syllabus')||(['audit','standards','intake','structures'].includes(view)&&a.dataset.nav==='curriculum')||(view==='lesson'&&a.dataset.nav==='tree')||(view==='concept'&&a.dataset.nav==='knowledge')||(view==='notebook'&&a.dataset.nav==='review'));if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   renderSidebar();
   const activePriority=params.get('priority');if(['all','P0','P1','P2'].includes(activePriority))$('#priority').value=activePriority;
   let html;
   try{
     if(view==='home')html=knowledge.home();
     else if(view==='curriculum')html=curriculum.overview();
+    else if(view==='structures')html=curriculum.structurePage(id);
     else if(view==='syllabus')html=curriculum.syllabus(id);
     else if(view==='seminar')html=curriculum.seminar(id);
     else if(view==='standards')html=curriculum.standards();
@@ -296,6 +297,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const el=e.target;
   if(el.id==='priority'){priority=el.value;if(/^#(knowledge|search)/.test(location.hash)){const params=new URLSearchParams(location.hash.split('?')[1]||'');params.set('priority',priority);params.delete('page');history.replaceState(null,'','#knowledge?'+params.toString());}await render({keepScroll:true});}
+  else if(el.id==='measurement-delta'||el.id==='measurement-target'){
+    $('#measurement-result').textContent=curriculum.measurementResult(Number($('#measurement-delta').value),$('#measurement-target').value);
+  }
   else if(el.id==='graph-select')location.hash='graph/'+el.value;
   else if(el.id==='study-guide-select')location.hash='route/'+el.value;
   else if(el.dataset.competency){
@@ -336,11 +340,11 @@ window.addEventListener('storage',e=>{
   if(e.key===STORAGE_KEY&&e.newValue){try{state=parseBackup(e.newValue);toast('另一个标签页更新了学习记录。');render({keepScroll:true});}catch{storageError('另一个标签页写入了无法读取的记录；请导出备份后检查。');writable=false;}}
 });
 try{
-  const [catalog,route,comparisons,papers,topics,connections,sources,qs,build,book,searchIndex,firstGuide,otherGuides,map,origins,seminars,optimization,readingGuides,longLessons,shortPractice]=await Promise.all([
+  const [catalog,route,comparisons,papers,topics,connections,sources,qs,build,book,searchIndex,firstGuide,otherGuides,map,origins,seminars,optimization,readingGuides,longLessons,shortPractice,shared]=await Promise.all([
     ...['catalog','route','comparisons','papers','topics','connections','sources','questions','build-report','knowledge','search'].map(x=>fetchJSON('content/'+x+'.json')),
     fetchJSON('content/day-one.json').catch(()=>null),
     fetchJSON('content/route-guides.json').catch(()=>[]),
-    ...['curriculum-map','concept-origins','course-seminars','optimization-seminar','lesson-reading-guides','long-route-lessons','short-route-practice'].map(name=>fetchJSON('content/'+name+'.json'))
+    ...['curriculum-map','concept-origins','course-seminars','optimization-seminar','lesson-reading-guides','long-route-lessons','short-route-practice','shared-structures'].map(name=>fetchJSON('content/'+name+'.json'))
   ]);
   data={catalog,route,comparisons,papers,topics,connections,sources,build,book};
   questions=qs;
@@ -351,9 +355,9 @@ try{
   const steps=map.audit.groups.find(group=>group.title==='E3 主站学习步骤').items;
   const stepNames=new Map(steps.map(step=>[step.id,step.title]));
   const stepName=id=>stepNames.get(id)||id;
-  curriculum=createCurriculum({map,longLessons,shortPractice,route,stepName,origins,seminars,optimization,guides:readingGuides,book,esc,p,link,external,hero,table,noteEditor,getState:()=>state});
+  curriculum=createCurriculum({map,shared,longLessons,shortPractice,route,stepName,origins,seminars,optimization,guides:readingGuides,book,esc,p,link,external,hero,table,noteEditor,getState:()=>state});
   studyGuides=createStudyGuides(guides,route,{
-    practice:shortPractice,stepName,intake:map.intake,noteEditor,getState:()=>state,
+    practice:shortPractice,structureExercises:curriculum.structureExercises,stepName,intake:map.intake,noteEditor,getState:()=>state,
     esc,p,link,external,table,hero,sectionReadings:curriculum.sectionReadings,pointName:id=>pointNames.get(id)||id,
     labName:id=>LABS.find(lab=>lab.id===id)?.title||id,readCode:readGuideCode
   });

@@ -96,6 +96,21 @@ test('direct point entry, reading depths, edits and navigation preserve existing
     await fire('input',{dataset:{note:'route-day-8'},value:'测量更新改变了条件均值'});
     await navigate('#review'); assert(html().includes('短线研究练习记录') && html().includes('测量更新改变了条件均值'));
     await navigate('#route/8?view=plan'); assert(html().includes('#route/8?section=day-8-research-task'));
+    const shared=JSON.parse(await readFile(new URL('../content/shared-structures.json',import.meta.url),'utf8'));
+    await navigate('#structures');assert(html().includes('最粗的精确划分'));
+    for(const c of shared.cases){
+      await navigate('#structures/'+c.id);
+      assert(html().includes(c.quiz.answer) && html().includes(c.readings[0].url),c.id);
+      for(const day of Object.keys(c.short)){
+        await navigate('#route/'+day);
+        assert(html().includes(c.short[day].prompt) && html().includes('href="#structures/'+c.id+'"'));
+      }
+    }
+    await navigate('#lesson/jepa');assert(html().includes('href="#structures/representation"'));
+    await navigate('#knowledge?q=SIGReg');assert(html().includes('href="#structures/representation"'));
+    await navigate('#mechanisms/decision');assert(html().includes('href="#structures/decision"'));
+    await navigate('#library?q=LeJEPA');assert(html().includes('When Does LeJEPA Learn a World Model?'));
+    await navigate('#structures/missing');assert(html().includes('未找到这个算例'));
     await navigate('#intake/mhc'); assert(html().includes('课堂算例') && html().includes('核对答案'));
     await navigate('#library?q=Hochreiter'); assert(html().includes('Flat Minima'));
     await navigate('#lesson/attention'); assert(html().includes('先预测，再核对'));

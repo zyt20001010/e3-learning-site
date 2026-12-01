@@ -158,6 +158,7 @@ def build():
     coverage = {r["originalId"]:r["atomIds"] for r in book["coverageMap"]}
     add("Research 原始覆盖条目", (item(c["id"],c["label"],union(atom_dest(atoms[k]) for k in coverage[c["id"]]),"目录已映射；进入原主题","#lesson/"+c["canonicalNode"]) for c in catalog["concepts"]))
     add("专题讲解", (item(str(r["day"]),r["title"],union(lesson_dest(u["nodeId"]) for u in r["units"]),"专题算例、对照练习、原文与长线先修","#route/"+str(r["day"])) for r in read("route")))
+    add("跨领域数学结构", (item(c["id"], c["title"], c["courses"], c["relation"], "#structures/"+c["id"]) for c in read("shared-structures")["cases"]))
     seminars = {**read("course-seminars"), "302":read("optimization-seminar")}
     assert {"E3 " + key for key in seminars} == courses
     add("课程中文讲义",(item(key,seminar["title"],["E3 " + key],"讲义、原文与配套实验","#seminar/"+key) for key,seminar in sorted(seminars.items())))
@@ -171,7 +172,7 @@ def build():
     ])
     add("新内容取舍与短讲",(item(row["id"],row["title"],intake_courses[row["id"]],"已配原文、算例与自测","#intake/"+row["id"]) for row in config["intake"]))
     scripts = {r["file"]:r for r in read("code-run-report")["results"]}
-    script_courses = {"day-one-training.py":course_ids("301 302"), "optimization-stability.R":course_ids("302")}
+    script_courses = {"day-one-training.py":course_ids("301 302"), "optimization-stability.R":course_ids("302"), "shared-structures.R":course_ids("201 202 204 304")}
     code_rows = []
     for f in sorted((RESEARCH / "examples").iterdir()):
         if not f.is_file() or f.suffix not in (".R",".py",".mjs",".js"):
