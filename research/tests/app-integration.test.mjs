@@ -9,7 +9,7 @@ test('direct point entry, reading depths, edits and navigation preserve existing
   const map=new Map([[STORAGE_KEY,exportBackup(initial)],['yanting-execution-e3-v1','original E3 sentinel']]);
   const listeners={},windowListeners={},elements=new Map();
   const fakeElement=()=>({innerHTML:'',textContent:'',hidden:false,value:'',dataset:{},style:{},classList:{toggle(){},add(){},contains(){return false;}},setAttribute(){},removeAttribute(){},querySelectorAll(){return [];},querySelector(){return null;},addEventListener(){},focus(){},scrollIntoView(){}});
-  for(const key of ['#main','#sidebar-curriculum','.depth-switch','#storage-alert','#notice','#priority','#search','#note-status','.skip'])elements.set(key,fakeElement());
+  for(const key of ['#main','#sidebar-curriculum','.depth-switch','#storage-alert','#notice','#priority','#search','#note-status','#repeat-result','.skip'])elements.set(key,fakeElement());
   const depthButtons=['A','B','C'].map(depth=>({...fakeElement(),dataset:{depth}}));
   let hash='#concept/stop-gradient';
   const location={get hash(){return hash;},set hash(v){hash=v.startsWith('#')?v:'#'+v;},href:'http://example.invalid/research/'};
@@ -103,9 +103,20 @@ test('direct point entry, reading depths, edits and navigation preserve existing
       assert(html().includes(c.quiz.answer) && html().includes(c.readings[0].url),c.id);
       for(const day of Object.keys(c.short)){
         await navigate('#route/'+day);
-        assert(html().includes(c.short[day].prompt) && html().includes('href="#structures/'+c.id+'"'));
+        const prompt=c.short[day].prompt.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        assert(html().includes(prompt) && html().includes('href="#structures/'+c.id+'"'));
+        if(c.short[day].core) assert(html().includes('data-case="'+c.id+'"'));
       }
     }
+    await navigate('#structures/deployment-risk');
+    assert(html().includes('id="repeat-depth"') && html().includes('0.440'));
+    for(const [depth,outcome] of [['1','0.500'],['3','0.176'],['2','0.280']]){
+      await fire('change',{id:'repeat-depth',dataset:{},value:depth});
+      const output=elements.get('#repeat-result').innerHTML;
+      assert(output.includes(outcome) && output.includes('75%') && output.includes('25%'));
+    }
+    await navigate('#knowledge?q=RecurSciBench');assert(html().includes('href="#structures/deployment-risk"'));
+    await navigate('#library?q=uncertainty-calibrated');assert(html().includes('uncertainty-calibrated optimizers'));
     await navigate('#lesson/jepa');assert(html().includes('href="#structures/representation"'));
     await navigate('#knowledge?q=SIGReg');assert(html().includes('href="#structures/representation"'));
     await navigate('#mechanisms/decision');assert(html().includes('href="#structures/decision"'));

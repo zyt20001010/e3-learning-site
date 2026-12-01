@@ -1,9 +1,9 @@
 import {STORAGE_KEY,IMPORT_BACKUP_KEY,emptyProgress,emptyRecord,loadProgress,saveProgress,parseBackup,exportBackup,importProgress,selfChecked} from './progress.js';
 import {LABS,renderLab,activateLabs} from './labs.js';
 import {createKnowledgeBase} from './knowledge.js?v=20261201-structures';
-import {createCurriculum} from './curriculum.js?v=20261201-structures';
+import {createCurriculum} from './curriculum.js?v=20261201-validation';
 import {activateDayOneLabs} from './day-one.js?v=20261126-guides';
-import {createStudyGuides} from './study-guide.js?v=20261201-structures';
+import {createStudyGuides} from './study-guide.js?v=20261201-validation';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p=s=>'<p>'+esc(s)+'</p>';
@@ -297,6 +297,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const el=e.target;
   if(el.id==='priority'){priority=el.value;if(/^#(knowledge|search)/.test(location.hash)){const params=new URLSearchParams(location.hash.split('?')[1]||'');params.set('priority',priority);params.delete('page');history.replaceState(null,'','#knowledge?'+params.toString());}await render({keepScroll:true});}
+  else if(el.id==='repeat-depth'){
+    $('#repeat-result').innerHTML=curriculum.repeatResult(Number(el.value));
+  }
   else if(el.id==='measurement-delta'||el.id==='measurement-target'){
     $('#measurement-result').textContent=curriculum.measurementResult(Number($('#measurement-delta').value),$('#measurement-target').value);
   }

@@ -35,7 +35,8 @@ export function createCurriculum({map, shared, longLessons, shortPractice, route
   }
   const structureHref = id => '#structures/' + id;
   const structureLink = item => link(structureHref(item.id), item.title);
-  const scriptLink = () => link('examples/shared-structures.R','复算四个例子 · 基础 R 脚本');
+  const downloadScript = (file,label) => '<a href="examples/'+esc(file)+'" download>'+esc(label)+'</a>';
+  const scriptLink = () => downloadScript('shared-structures.R','复算课堂推导 · 基础 R 脚本');
 
   function measurementResult(delta, target) {
     const display = value => String(Number(value.toFixed(2)));
@@ -55,9 +56,50 @@ export function createCurriculum({map, shared, longLessons, shortPractice, route
       +'<p id="measurement-result" aria-live="polite">'+esc(measurementResult(0,'second'))+'</p>');
   }
 
+  function repeatResult(depth) {
+    const experiment=shared.cases.find(item=>item.id==='deployment-risk').repeatExperiment;
+    // The three choices use the corresponding rows of Pascal's triangle.
+    const coefficients=[[1],[1,1],[1,2,1],[1,3,3,1]][depth];
+    const columns=['统计量',...experiment.worlds.map(world=>'世界 '+world.name)];
+    const risks=experiment.worlds.map(world=>world.types.reduce((total,type)=>
+      total+(type.p<experiment.baseline?type.weight:0),0));
+    const rows=[['真实退化比例',...risks.map(x=>Math.round(100*x)+'%')]];
+    for (const [k,coefficient] of coefficients.entries()) {
+      const probabilities=experiment.worlds.map(world=>world.types.reduce((sum,{p,weight})=>
+        sum+weight*coefficient*p**k*(1-p)**(depth-k),0));
+      rows.push([k+' 次成功的概率',...probabilities.map(x=>x.toFixed(3))]);
+    }
+    const explanation=depth===3
+      ? '测三次以后，两个世界的成功计数分布不同了。全成功的概率只相差 0.012，有限样本仍会有波动。'
+      : '两个世界的成功计数分布完全相同。只增加按这个深度测量的新场景，仍然分不清这两个世界。';
+    return table(columns,rows)+p(explanation);
+  }
+
+  function repeatLab() {
+    return '<div class="lab-controls"><label>每个场景测量几次<select id="repeat-depth">'
+      +[1,2,3].map(n=>'<option value="'+n+'"'+(n===2?' selected':'')+'>'+n+' 次</option>').join('')
+      +'</select></label></div><div id="repeat-result" aria-live="polite">'+repeatResult(2)+'</div>';
+  }
+
+  function investigationPath() {
+    const path=shared.overview.investigation;
+    return block(path.title,p(path.intro)+p(path.priority)+groupLinks(path.cases.map(id=>
+      structureLink(shared.cases.find(item=>item.id===id))))+p(path.route)
+      +groupLinks([link(dayHref(11),'第 11 天 · 比较技术路线'),link(dayHref(12),'第 12 天 · 选择复测'),
+        link(dayHref(14),'第 14 天 · 决定能否推广')]));
+  }
+
+  function recordsDownload(dataset) {
+    const label=dataset==='battery'?'复算快充协议排名':'复算航空任务的重复运行';
+    const environment=dataset==='battery'?'仅需基础 R。':'需安装 R 包 jsonlite。';
+    return '<p>'+downloadScript('validation-records.R',label+' · R 脚本')+'</p>'
+      +'<p class="small muted">运行 <code>Rscript --vanilla validation-records.R '+esc(dataset)
+      +'</code> 会读取作者公开仓库的固定版本。'+environment+'</p>';
+  }
+
   function structurePage(id) {
     const index = shared.overview;
-    if (!id) return parent+hero(index.title,index.lead)
+    if (!id) return parent+hero(index.title,index.lead)+investigationPath()
       +'<div class="collection-grid">'+shared.cases.map(item=>'<section class="atom-card"><h2>'+structureLink(item)+'</h2>'+p(item.subtitle)+'</section>').join('')+'</div>'
       +block('先找要保留的量和操作',p(index.principle)+equation(index.tex,index.meaning)+p(index.test))
       +block(index.quotient.title,p(index.quotient.setup)+equation(index.quotient.tex,index.quotient.proof)
@@ -72,17 +114,23 @@ export function createCurriculum({map, shared, longLessons, shortPractice, route
     const shortLinks=Object.keys(item.short).map(n=>link(dayHref(Number(n)),'短线 Day '+n+' · '+dayTitle(Number(n))));
     return '<div class="breadcrumb">'+link('#structures',index.title)+'</div>'+hero(item.title,item.context)
       +block(item.relation,table(item.columns,item.mapping))
-      +item.sections.map(s=>block(s.title,s.paragraphs.map(p).join('')+(s.tex?equation(s.tex,s.meaning):''))).join('')
+      +item.sections.map(s=>block(s.title,s.paragraphs.map(p).join('')+(s.tex?equation(s.tex,s.meaning):'')
+        +(s.lab==='repeat-depth'?repeatLab():''))).join('')
       +(id==='observation'?measurementLab():'')
       +block('独立检验',answer(item.quiz.prompt,item.quiz.answer)+groupLinks([scriptLink()])
         +'<p class="small muted">下载后在文件所在目录运行 <code>Rscript --vanilla shared-structures.R</code>。</p>')
-      +block('回到学习路线',groupLinks([...longLinks,...shortLinks]))
+      +(item.records?block('用公开记录复核',recordsDownload(item.records)):'')
+      +block('回到学习路线',groupLinks([...longLinks,...shortLinks])
+        +(shared.overview.investigation.cases.includes(id)?groupLinks(shared.cases.filter(c=>
+          c.id!==id && shared.overview.investigation.cases.includes(c.id)).map(structureLink)):''))
       +block('对应读物',papers(item.readings))+groupLinks([link('#structures','比较其他数学结构')]);
   }
 
-  function structureExercises(day) {
-    return shared.cases.filter(c=>c.short[day]).map(item=>{
+  function structureExercises(day,core=false) {
+    return shared.cases.filter(c=>c.short[day] && Boolean(c.short[day].core)===core).map(item=>{
       const task=item.short[day];
+      if (core) return '<div class="study-guide-exercise" data-case="'+esc(item.id)+'"><h3>'+esc(item.title)
+        +'</h3>'+answer(task.prompt,task.answer)+link(structureHref(item.id),'查看数据、推导与复算脚本')+'</div>';
       return '<details><summary>'+esc('跨领域选做 · '+item.title)+'</summary>'
         +answer(task.prompt,task.answer)+structureLink(item)+'</details>';
     }).join('');
@@ -97,6 +145,7 @@ export function createCurriculum({map, shared, longLessons, shortPractice, route
     return hero('科研能力地图','从正在解决的问题出发，定位需要的数学、推断、算法或实验能力。')
       +groupLinks([link('../#current','长线 · 继续当前步骤'),link('#route','短线 · 14 天科研专题'),link('#structures',shared.overview.title)])
       +groupLinks([link('#syllabus','课程与讲义'),link('#library','知识点原文库'),link('#labs','实验室'),link('#audit','逐项覆盖清单')])
+      +investigationPath()
       +'<dl class="curriculum-dimensions">'+map.dimensions.map(d=>'<dt>'+esc(d.title)+'</dt><dd>'+esc(d.goal)+'<div class="small muted">'+esc(d.modules.map(id=>map.modules.find(m=>m.id===id).title).join('、'))+'</div></dd>').join('')+'</dl>'
       +block('十二项长期能力','<div class="curriculum-modules">'+map.modules.map(m =>
         '<details><summary>'+esc(m.title)+'</summary>'+p(m.goal)+'<dl><dt>目标深度</dt><dd>'+esc(m.target)+'</dd>'
@@ -279,5 +328,5 @@ export function createCurriculum({map, shared, longLessons, shortPractice, route
       return link('#seminar/'+id,c.id+' · '+(seminars[id]?.title || optimization.title));
     })));
   }
-  return {overview,structurePage,structureExercises,structuresForMechanism,measurementResult,syllabus,seminar,intake,search,standards,libraryPage,audit,pointFile,sectionReadings,lessonGuide,levelSummary,labLinks};
+  return {overview,structurePage,structureExercises,structuresForMechanism,measurementResult,repeatResult,syllabus,seminar,intake,search,standards,libraryPage,audit,pointFile,sectionReadings,lessonGuide,levelSummary,labLinks};
 }

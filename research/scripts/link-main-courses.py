@@ -41,7 +41,7 @@ def render_lesson(step, lesson, daily_links, materials, structures):
     transfer = ''
     if step == 'B001':
         transfer = section('寻找共同数学结构', '先定义两个问题各自要保留的量，再写出状态、测量和操作的对应。检验哪一条结论可以搬过去，改变哪一个条件会使它失效。')
-        transfer += anchor('./research/#structures', '比较四个跨领域算例')
+        transfer += anchor('./research/#structures', '比较跨领域算例')
     for item in structures:
         transfer += section('跨领域推导', item['long'][step])
         transfer += anchor('./research/#structures/' + item['id'], item['title'])

@@ -1,4 +1,4 @@
-# E3 跨领域数学结构的四个课程算例。仅用基础 R，输入均为文中合成量。
+# E3 跨领域数学结构的课程算例。仅用基础 R，课堂设定与文献中的样本结果分别标明。
 # 运行 Rscript --vanilla research/examples/shared-structures.R
 options(digits = 5)
 RNGkind("Mersenne-Twister", "Inversion", "Rejection")
@@ -70,4 +70,53 @@ stopifnot(abs(scores["untangle", "paired_loss"] - 4 * (1 - rho)) < 0.05,
           max(abs(scores[, "independent_loss"] - 4)) < 0.08,
           scores["untangle", "recovery_error"] < 1e-10,
           scores["twist", "paired_loss"] > scores["untangle", "paired_loss"])
+
+# 代理偏差界是课堂假定。两种策略的各自偏差可朝相反方向。
+proxy_gap <- 0.03
+bounds <- c(0.01, 0.03)
+print(data.frame(per_policy_bias = bounds, min_target_gap = proxy_gap - 2 * bounds,
+                 max_target_gap = proxy_gap + 2 * bounds))
+# SIMPLER 附表 IV 的关抽屉样本成功率。列顺序在两行保持一致。
+drawer <- rbind(sim = c(RT1X = .891, RT1_converged = .861),
+                real = c(RT1X = .741, RT1_converged = .926))
+drawer_gap <- drawer[, "RT1X"] - drawer[, "RT1_converged"]
+stopifnot(isTRUE(all.equal(unname(drawer_gap), c(.030, -.185))))
+print(data.frame(drawer, gap_pp = 100 * drawer_gap))
+
+# 两个课堂构造。给定场景后各次试验条件独立，基线成功率已知。
+worlds <- list(A = data.frame(p = c(.4, .8), weight = c(.75, .25)),
+               B = data.frame(p = c(.2, .6), weight = c(.25, .75)))
+baseline <- .5
+count_law <- function(world, depth) {
+  vapply(0:depth, function(k) sum(world$weight * dbinom(k, depth, world$p)), numeric(1))
+}
+risk <- vapply(worlds, function(w) sum(w$weight[w$p < baseline]), numeric(1))
+stopifnot(all(risk == c(.75, .25)))
+for (depth in 1:3) {
+  counts <- t(vapply(worlds, count_law, numeric(depth + 1), depth = depth))
+  colnames(counts) <- paste0("K", 0:depth)
+  print(cbind(depth = depth, risk = risk, counts))
+  if (depth <= 2) stopifnot(isTRUE(all.equal(counts["A", ], counts["B", ])))
+  if (depth == 2) stopifnot(isTRUE(all.equal(unname(counts["A", ]), c(.28, .44, .28))))
+  if (depth == 3) stopifnot(isTRUE(all.equal(unname(counts[, "K3"]), c(.176, .164))))
+}
+
+# 同一场景只能再测一次。用其前两次结果更新两类环境各自的权重。
+conditional_third <- function(world) {
+  vapply(0:2, function(k) {
+    likelihood <- dbinom(k, 2, world$p)
+    weighted.mean(world$p, world$weight * likelihood)
+  }, numeric(1))
+}
+third <- vapply(worlds, conditional_third, numeric(3))
+kl <- function(p, q) p * log(p / q) + (1 - p) * log((1 - p) / (1 - q))
+information <- kl(third[, "A"], third[, "B"])
+lower_cost <- kl(.95, .05) / max(information)
+print(data.frame(successes = 0:2, third, information))
+cat("两类错误均至多 5% 时，世界 A 的期望追加次数下界", lower_cost, "\n")
+# 从目标总体独立取 1,000 个场景，各测两次，无一处全败的假想数据。
+upper_risk <- min(1, 4 * (1 - .05^(1 / 1000)))
+cat("零处全败时退化场景比例的单侧 95% 上界", upper_risk, "\n")
+stopifnot(which.max(information) == 2L, abs(lower_cost - 444.9) < 0.1,
+          abs(upper_risk - .01197) < .00001)
 cat(R.version.string, "\n")

@@ -96,6 +96,7 @@ export function createStudyGuides(guides, route, {
     return '<section class="lesson-section study-guide-section" id="'+anchorId(day,'research-task')+'"><h2>本日研究练习</h2>'
       +p(task.goal)+'<h3>对照任务</h3>'+p(task.task)+'<h3>先作预测</h3>'+p(task.prediction)
       +'<details><summary>查看研究练习解答</summary>'+p(task.answer)+'</details>'
+      +structureExercises(day,true)
       +'<h3>留下的结果</h3>'+p(task.deliverable)
       +'<h3>对照原文</h3><p>'+external(r.url,r.title)+'</p><p class="small muted">'+esc(r.authors+' · '+r.year+' · '+r.role)+'</p>'+p(r.focus)
       +'<details><summary>对应的长线基础</summary><ul>'+foundations+'</ul></details>'+structureExercises(day)+extensions

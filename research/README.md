@@ -15,7 +15,9 @@
 
 `content/long-route-lessons.json` 按原步骤编号保存教学内容，`content/short-route-practice.json` 按专题天数保存研究任务及长线对应关系。每次修改后按下文顺序重建覆盖清单和主站；主站用一份嵌入的内容同时供应两个阅读入口。
 
-[跨领域数学结构](https://zyt20001010.github.io/e3-learning-site/research/#structures)从热量与电荷、观测等价、决策状态合并和表征识别四个算例讲解如何寻找可迁移的数学结论。相关长线步骤和短线专题均有配套推导或选做题。页面、原文检索和跨课索引共用 `content/shared-structures.json`。在仓库根目录运行 `Rscript --vanilla research/examples/shared-structures.R` 可复算四个合成例子，表征实验固定了编码器和随机种子。
+[跨领域数学结构](https://zyt20001010.github.io/e3-learning-site/research/#structures)用热量与电荷、观测等价、决策状态合并、表征识别、代理评价和跨场景退化解释可迁移的数学结论。第 10–14 天把识别、评价和复测贯穿到当日研究练习，长期步骤保留对应推导。页面、原文检索和跨课索引共用 `content/shared-structures.json`。在仓库根目录运行 `Rscript --vanilla research/examples/shared-structures.R` 可复算课堂例子，表征实验固定了编码器和随机种子。
+
+[用什么反馈比较两个方案](https://zyt20001010.github.io/e3-learning-site/research/#structures/feedback)对照机器人与电池实验。运行 `Rscript --vanilla research/examples/validation-records.R battery` 可复算快充验证组的 36 对协议排名。[平均改善后，有多少场景会变差](https://zyt20001010.github.io/e3-learning-site/research/#structures/deployment-risk)提供 1–3 次试验的可调计数表、序贯成本下界和四周立项练习。将脚本参数换为 `airline` 可复算 50 道航空任务的两半运行记录，需 R 包 jsonlite。第二个参数可指定原始数据目录供离线运行。
 
 ## 直接使用
 

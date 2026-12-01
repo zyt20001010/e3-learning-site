@@ -172,7 +172,8 @@ def build():
     ])
     add("新内容取舍与短讲",(item(row["id"],row["title"],intake_courses[row["id"]],"已配原文、算例与自测","#intake/"+row["id"]) for row in config["intake"]))
     scripts = {r["file"]:r for r in read("code-run-report")["results"]}
-    script_courses = {"day-one-training.py":course_ids("301 302"), "optimization-stability.R":course_ids("302"), "shared-structures.R":course_ids("201 202 204 304")}
+    script_courses = {"day-one-training.py":course_ids("301 302"), "optimization-stability.R":course_ids("302"), "shared-structures.R":course_ids("102 201 202 204 302 304"),
+                      "validation-records.R":course_ids("201 302 402 601")}
     code_rows = []
     for f in sorted((RESEARCH / "examples").iterdir()):
         if not f.is_file() or f.suffix not in (".R",".py",".mjs",".js"):
